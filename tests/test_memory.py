@@ -139,7 +139,7 @@ items:
 def test_yaml_round_trip(store, tmp_path):
     src = tmp_path / "shop.yaml"
     src.write_text(YAML, encoding="utf-8")
-    assert import_yaml(store, src) == {"added": 2, "updated": 0, "unchanged": 0}
+    assert import_yaml(store, src) == {"added": 2, "updated": 0, "unchanged": 0, "rejected": 0}
     item = store.get("shop-001")
     assert item.body == "Sum of paid orders.\nRefunds are excluded." and item.db_id == "shop"
     assert store.get("shop-002").scope == "team" and store.get("shop-002").provenance == "seed:7"
@@ -147,7 +147,7 @@ def test_yaml_round_trip(store, tmp_path):
     assert export_yaml(store, "shop", out) == 2
     assert [i.content() for i in load_items(out)] == [i.content() for i in load_items(src)]
     # re-importing an export changes nothing
-    assert import_yaml(store, out) == {"added": 0, "updated": 0, "unchanged": 2}
+    assert import_yaml(store, out) == {"added": 0, "updated": 0, "unchanged": 2, "rejected": 0}
 
 
 def test_import_upsert_bumps_version(store, tmp_path):
@@ -156,9 +156,40 @@ def test_import_upsert_bumps_version(store, tmp_path):
     import_yaml(store, src)
     src.write_text(YAML.replace("Refunds are excluded.", "Refunds are subtracted.")
                    + "  - {id: shop-003, kind: convention, title: T, body: B, provenance: data}\n", encoding="utf-8")
-    assert import_yaml(store, src) == {"added": 1, "updated": 1, "unchanged": 1}
+    assert import_yaml(store, src) == {"added": 1, "updated": 1, "unchanged": 1, "rejected": 0}
     assert store.get("shop-001").version == 2 and store.get("shop-002").version == 1
     assert store.history("shop-001")[0].body.endswith("Refunds are excluded.")
+
+
+def test_adding_an_archived_id_again_continues_its_versions(store):
+    store.add(make())
+    store.update("t-1", body="Second wording.")
+    store.archive("t-1")
+    assert store.is_archived("t-1")
+    back = store.add(make())
+    assert back.version == 3 and not store.is_archived("t-1")
+    assert store.update("t-1", body="Third wording.").version == 4
+    assert [h.version for h in store.history("t-1")] == [1, 2, 3]
+
+
+def test_a_rejected_item_stays_out_when_the_yaml_is_imported_again(store, tmp_path):
+    src = tmp_path / "shop.yaml"
+    src.write_text(YAML, encoding="utf-8")
+    import_yaml(store, src)
+    store.archive("shop-001")
+    assert import_yaml(store, src) == {"added": 0, "updated": 0, "unchanged": 1, "rejected": 1}
+    assert store.get("shop-001") is None
+
+
+def test_a_rejected_item_comes_back_on_request_and_can_be_edited(store, tmp_path):
+    src = tmp_path / "shop.yaml"
+    src.write_text(YAML, encoding="utf-8")
+    import_yaml(store, src)
+    store.archive("shop-001")
+    assert import_yaml(store, src, include_rejected=True) == {"added": 1, "updated": 0, "unchanged": 1, "rejected": 0}
+    assert store.get("shop-001").version == 2  # version 1 is the rejected one, kept in the history
+    assert store.update("shop-001", body="Sum of paid orders, refunds subtracted.").version == 3
+    assert [h.version for h in store.history("shop-001")] == [1, 2]
 
 
 def test_load_rejects_bad_yaml(tmp_path):

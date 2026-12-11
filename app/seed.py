@@ -39,10 +39,16 @@ def load_items(path: Path) -> list[Item]:
     return items
 
 
-def import_yaml(store: Store, path: Path) -> dict[str, int]:
-    """Upsert every item in the file. Returns counts of added, updated and unchanged items."""
-    counts = {"added": 0, "updated": 0, "unchanged": 0}
+def import_yaml(store: Store, path: Path, include_rejected: bool = False) -> dict[str, int]:
+    """Upsert every item in the file. Returns counts of added, updated, unchanged and rejected items.
+
+    An item that was rejected (archived) in this store is left out and counted as rejected, so a reject survives the
+    next import. With include_rejected it is added again; its version numbers continue from its history."""
+    counts = {"added": 0, "updated": 0, "unchanged": 0, "rejected": 0}
     for item in load_items(path):
+        if not include_rejected and store.is_archived(item.id):
+            counts["rejected"] += 1
+            continue
         _, outcome = store.upsert(item)
         counts[outcome] += 1
     return counts

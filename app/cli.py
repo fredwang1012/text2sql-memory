@@ -131,7 +131,10 @@ def _set_status(status: str):
 def _seed(args: argparse.Namespace) -> int:
     path = args.file or knowledge_path(args.db_id)
     with Store(settings.memory_db, embedder=get_embedder()) as store:
-        print(import_yaml(store, path))
+        counts = import_yaml(store, path, include_rejected=args.include_rejected)
+    print(counts)
+    if counts["rejected"]:
+        print(f"{counts['rejected']} rejected rule(s) were left out. `seed --include-rejected` brings them back.")
     return 0
 
 
@@ -152,6 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     ask.set_defaults(func=_ask)
     seed = sub.add_parser("seed", help="import the knowledge YAML")
     seed.add_argument("--file", type=Path, default=None)
+    seed.add_argument("--include-rejected", action="store_true", help="also add back rules that were rejected")
     seed.set_defaults(func=_seed)
     sub.add_parser("items", help="list stored items").set_defaults(func=_items)
     good = sub.add_parser("good", help="mark an answer as right")
