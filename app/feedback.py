@@ -2,8 +2,8 @@
 drafts that keep being confirmed.
 
 A correction never edits an existing rule. It adds drafts with provenance feedback:<answer id>, which retrieval ranks
-below reviewed and certified items. A draft becomes reviewed after PROMOTE_AFTER good answers cited it, or when a
-person approves it; only a person certifies.
+below reviewed and certified items. A draft becomes reviewed after good answers to PROMOTE_AFTER different questions
+cited it, or when a person approves it; only a person certifies.
 """
 from pathlib import Path
 
@@ -14,7 +14,7 @@ from app.pipeline import Result
 from app.retrieve import retrieve
 from app.schema import schema_text
 
-PROMOTE_AFTER = 2  # good answers citing a draft before it is promoted to reviewed
+PROMOTE_AFTER = 2  # different questions with a good answer citing a draft before it is promoted to reviewed
 MAX_RULES = 3  # rules kept from one correction
 
 
@@ -86,7 +86,7 @@ def mark_wrong(store: Store, answer_id: int, correction: str, learner: Learner, 
 
 
 def review_queue(store: Store, db_id: str) -> list[tuple[Item, dict[str, int]]]:
-    """Drafts with how often answers citing them were judged good or wrong, most confirmed first."""
+    """Drafts with how many different questions citing them were judged good or wrong, most confirmed first."""
     rows = [(i, store.verdict_counts(i.id)) for i in store.list(db_id, status="draft")]
     return sorted(rows, key=lambda r: (-r[1]["good"], r[1]["wrong"], r[0].id))
 

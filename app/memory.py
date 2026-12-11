@@ -273,14 +273,15 @@ class Store:
         return self.answer(answer_id)
 
     def verdict_counts(self, item_id: str) -> dict[str, int]:
-        """How many judged answers cited the item, by verdict."""
-        counts = {"good": 0, "wrong": 0}
+        """How many different questions had a judged answer that cited the item, by verdict. A question asked again
+        (ignoring case and spacing) counts once, so one question cannot confirm a rule twice."""
+        questions: dict[str, set[str]] = {"good": set(), "wrong": set()}
         rows = self.conn.execute(
-            "SELECT verdict, COUNT(*) FROM answers, json_each(answers.items_used) "
-            "WHERE json_each.value = ? AND verdict IS NOT NULL GROUP BY verdict", (item_id,)).fetchall()
-        for verdict, n in rows:
-            counts[verdict] = n
-        return counts
+            "SELECT verdict, question FROM answers, json_each(answers.items_used) "
+            "WHERE json_each.value = ? AND verdict IS NOT NULL", (item_id,)).fetchall()
+        for verdict, question in rows:
+            questions[verdict].add(" ".join(question.lower().split()))
+        return {verdict: len(asked) for verdict, asked in questions.items()}
 
     def record_use(self, ids: list[str]) -> None:
         with self.conn:
