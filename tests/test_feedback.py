@@ -1,5 +1,6 @@
 import sqlite3
 
+import anthropic
 import pytest
 
 from app import cli, feedback
@@ -8,6 +9,7 @@ from app.llm import Draft, ProposedRule
 from app.memory import Item, Store
 from app.pipeline import Result
 from app.retrieve import retrieve
+from tests.test_llm import _llm_raising, _status_error
 
 
 @pytest.fixture
@@ -178,6 +180,24 @@ def test_cli_feedback_round_trip(monkeypatch, capsys):
     assert cli.main(["good", "42"]) == 1
     assert cli.main(["--db-id", "shop", "ask", "--mode", "schema", "again?"]) == 0
     assert cli.main(["good", "2"]) == 0 and "good" in capsys.readouterr().out
+
+
+def test_cli_wrong_while_the_model_is_overloaded_records_nothing(monkeypatch, capsys):
+    _bird_shop()
+
+    class Fake:
+        def generate(self, *a):
+            return Draft(sql="SELECT SUM(amount) FROM sale", items_used=[], assumptions="")
+
+    monkeypatch.setattr("app.pipeline.make_llm", Fake)
+    assert cli.main(["--db-id", "shop", "ask", "--mode", "schema", "What is the revenue?"]) == 0
+    capsys.readouterr()
+    monkeypatch.setattr("app.cli.make_llm", lambda: _llm_raising(_status_error(anthropic.OverloadedError, 529)))
+    assert cli.main(["wrong", "1", "voided sales must not count"]) == 1
+    err = capsys.readouterr().err
+    assert "Could not distill" in err and "HTTP 529" in err
+    with Store(settings.memory_db) as s:
+        assert s.answer(1).verdict is None
 
 
 def test_cli_good_on_an_answer_marked_wrong_says_why_and_changes_nothing(capsys):
