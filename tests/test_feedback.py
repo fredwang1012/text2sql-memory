@@ -42,8 +42,8 @@ VOID = ProposedRule(kind="convention", title="Exclude voided sales", terms=["sal
                     body="Voided sales have status 'void' and are excluded from every total.", sql="status <> 'void'")
 
 
-def _answer(store, sql="SELECT SUM(amount) FROM sale", used=("rev",)):
-    return feedback.record(store, "shop", "What is the revenue?", "memory", Result(sql=sql, items_used=list(used)))
+def _answer(store, sql="SELECT SUM(amount) FROM sale", used=("rev",), question="What is the revenue?"):
+    return feedback.record(store, "shop", question, "memory", Result(sql=sql, items_used=list(used)))
 
 
 def test_record_and_mark_good(store):
@@ -112,10 +112,20 @@ def test_drafts_are_promoted_after_repeated_good_answers(store, db):
     (draft,) = feedback.mark_wrong(store, _answer(store).id, "voids", Learner([VOID]), db)
     first = _answer(store, used=("rev", draft.id))
     assert feedback.mark_good(store, first.id) == []
-    second = _answer(store, used=(draft.id,))
+    second = _answer(store, used=(draft.id,), question="What were total sales last year?")
     (promoted,) = feedback.mark_good(store, second.id)
     assert promoted.id == draft.id and promoted.status == "reviewed" and promoted.version == 2
     assert store.history(draft.id)[0].status == "draft"
+
+
+def test_the_same_question_asked_twice_confirms_a_draft_only_once(store, db):
+    (draft,) = feedback.mark_wrong(store, _answer(store).id, "voids", Learner([VOID]), db)
+    first = _answer(store, used=(draft.id,), question="What were total sales?")
+    again = _answer(store, used=(draft.id,), question="  what were   TOTAL sales? ")
+    assert feedback.mark_good(store, first.id) == []
+    assert feedback.mark_good(store, again.id) == []
+    assert store.get(draft.id).status == "draft"
+    assert store.verdict_counts(draft.id) == {"good": 1, "wrong": 0}
 
 
 def test_review_queue_and_status_changes(store, db):

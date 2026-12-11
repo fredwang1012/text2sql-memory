@@ -184,11 +184,11 @@ py -3.12 -m uv run python -m app.cli wrong 12 "revenue excludes voided sales" --
 A correction is distilled by the model into at most 3 general rules (not a copy of the question), stored as `draft`
 items with provenance `feedback:<answer>`. A fixed query that runs is kept as a draft `example`. A correction never
 edits an existing rule, so one bad correction cannot overwrite a good one. Drafts are retrieved immediately but rank
-below reviewed and certified items. A draft cited by 2 answers marked good is promoted to `reviewed`; only a person
-certifies. `review` lists the drafts with how often answers citing them were judged good or wrong, and `approve ID`,
-`certify ID` and `reject ID` act on them (a rejected item is archived with its history, and it stays out when the
-YAML is imported again; `seed --include-rejected` brings it back). `python -m app.seed export`
-writes the store back to `knowledge/<db>.yaml` for review in git.
+below reviewed and certified items. A draft cited by good answers to 2 different questions is promoted to `reviewed`;
+only a person certifies. `review` lists the drafts with how many questions citing them were judged good or wrong, and
+`approve ID`, `certify ID` and `reject ID` act on them (a rejected item is archived with its history, and it stays out
+when the YAML is imported again; `seed --include-rejected` brings it back). `python -m app.seed export` writes the
+store back to `knowledge/<db>.yaml` for review in git.
 
 ### The learning curve
 
