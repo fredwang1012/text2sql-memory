@@ -73,6 +73,39 @@ def test_authentication_errors_are_fatal():
         _llm_raising(exc).generate("q", "schema", [])
 
 
+def _status_error(cls, status, body=None):
+    """An HTTP error reply as the SDK raises it once its own retries are used up."""
+    return cls(f"Error code: {status}", response=httpx.Response(status, request=_request()), body=body)
+
+
+@pytest.mark.parametrize("cls, status", [
+    (anthropic.RateLimitError, 429),
+    (anthropic.InternalServerError, 500),
+    (anthropic.OverloadedError, 529),
+    (anthropic.BadRequestError, 400),
+    (anthropic.NotFoundError, 404),
+])
+def test_an_http_error_reply_is_transient_and_names_the_status(cls, status):
+    with pytest.raises(LLMTransient, match=f"HTTP {status}"):
+        _llm_raising(_status_error(cls, status)).generate("q", "schema", [])
+
+
+def test_a_rate_limit_is_called_a_rate_limit():
+    with pytest.raises(LLMTransient, match="rate limit"):
+        _llm_raising(_status_error(anthropic.RateLimitError, 429)).generate("q", "schema", [])
+
+
+def test_an_http_error_reply_carries_the_reason_the_api_gave():
+    body = {"type": "error", "error": {"type": "not_found_error", "message": "model: claude-nope"}}
+    with pytest.raises(LLMTransient, match="HTTP 404: model: claude-nope"):
+        _llm_raising(_status_error(anthropic.NotFoundError, 404, body)).generate("q", "schema", [])
+
+
+def test_permission_errors_are_fatal():
+    with pytest.raises(LLMUnavailable):
+        _llm_raising(_status_error(anthropic.PermissionDeniedError, 403)).generate("q", "schema", [])
+
+
 def test_real_client_without_credentials_is_unavailable(no_credentials):
     with pytest.raises(LLMUnavailable):
         AnthropicLLM().generate("how many?", "CREATE TABLE t (id INTEGER)", [])

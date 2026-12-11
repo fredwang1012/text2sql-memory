@@ -32,7 +32,7 @@ def _ask(args: argparse.Namespace) -> int:
         print(unavailable_hint(), file=sys.stderr)
         return 1
     except LLMTransient as e:
-        print(f"{e}. Check the connection and try again.", file=sys.stderr)
+        print(f"{e}. Try again; if it keeps failing, check the connection and the model settings.", file=sys.stderr)
         return 1
     with Store(settings.memory_db) as store:
         answer_id = feedback.record(store, args.db_id, args.question, args.mode, result).id

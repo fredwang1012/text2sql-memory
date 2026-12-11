@@ -154,6 +154,13 @@ class _Backend:
         return self.structured(CORRECT_PROMPT, text, Correction).text
 
 
+def _api_reason(e: anthropic.APIStatusError) -> str:
+    """The one-line reason in the API's error reply, such as an unknown model name; empty when the reply has none."""
+    error = e.body.get("error") if isinstance(e.body, dict) else None
+    message = error.get("message") if isinstance(error, dict) else None
+    return f": {message}" if isinstance(message, str) and message else ""
+
+
 class AnthropicLLM(_Backend):
     def __init__(self):
         self._client: anthropic.Anthropic | None = None
@@ -176,7 +183,7 @@ class AnthropicLLM(_Backend):
                 output_config={"effort": settings.llm_effort},
                 output_format=output,
             )
-        except (anthropic.AuthenticationError, anthropic.CredentialsError) as e:
+        except (anthropic.AuthenticationError, anthropic.PermissionDeniedError, anthropic.CredentialsError) as e:
             raise LLMUnavailable(f"Anthropic API unavailable: {type(e).__name__}") from e
         except TypeError as e:
             # with no key and no profile the SDK raises a plain TypeError while building the request
@@ -185,6 +192,10 @@ class AnthropicLLM(_Backend):
             raise LLMUnavailable("Anthropic API unavailable: no credentials found") from e
         except anthropic.APIConnectionError as e:  # includes APITimeoutError
             raise LLMTransient(f"Anthropic API not reachable: {type(e).__name__}") from e
+        except anthropic.RateLimitError as e:
+            raise LLMTransient("Anthropic API rate limit reached (HTTP 429)") from e
+        except anthropic.APIStatusError as e:  # overloaded, server error, bad request: what the SDK's retries left over
+            raise LLMTransient(f"Anthropic API answered HTTP {e.status_code}{_api_reason(e)}") from e
         if response.stop_reason == "refusal":
             raise LLMRefusal("the model refused to answer this question")
         if response.parsed_output is None:

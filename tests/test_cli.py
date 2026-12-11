@@ -1,12 +1,14 @@
 import json
 import sqlite3
 
+import anthropic
 import numpy as np
 
 from app import cli, seed
 from app.config import settings
 from app.llm import Draft, LLMTransient
 from app.memory import Store
+from tests.test_llm import _llm_raising, _status_error
 
 YAML = """db_id: shop
 items:
@@ -67,6 +69,14 @@ def test_ask_reports_a_connection_failure_briefly(capsys, monkeypatch):
     monkeypatch.setattr("app.pipeline.make_llm", Down)
     assert cli.main(["--db-id", "shop", "ask", "--mode", "schema", "how many?"]) == 1
     assert "not reachable" in capsys.readouterr().err
+
+
+def test_ask_reports_a_rate_limit_briefly(capsys, monkeypatch):
+    _bird_data()
+    monkeypatch.setattr("app.pipeline.make_llm", lambda: _llm_raising(_status_error(anthropic.RateLimitError, 429)))
+    assert cli.main(["--db-id", "shop", "ask", "--mode", "schema", "how many?"]) == 1
+    err = capsys.readouterr().err
+    assert "rate limit" in err and "Traceback" not in err
 
 
 def test_cli_seed_writes_vectors(tmp_path, monkeypatch):
