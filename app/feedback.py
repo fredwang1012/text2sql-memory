@@ -23,7 +23,16 @@ def record(store: Store, db_id: str, question: str, mode: str, result: Result) -
 
 
 def mark_good(store: Store, answer_id: int) -> list[Item]:
-    """Record a good verdict. Returns the drafts it promoted."""
+    """Record a good verdict. Returns the drafts it promoted.
+
+    An answer already marked wrong is refused: its correction, fixed SQL and the rules distilled from it are the
+    record of why, and a second verdict would erase them."""
+    answer = store.answer(answer_id)
+    if answer is None:
+        raise KeyError(answer_id)
+    if answer.verdict == "wrong":
+        raise ValueError(f"answer {answer_id} was marked wrong and its correction is kept; if that was a mistake, "
+                         "reject the draft rules it produced")
     answer = store.judge(answer_id, "good")
     promoted = []
     for item_id in answer.items_used:

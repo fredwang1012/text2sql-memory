@@ -65,6 +65,9 @@ def _good(args: argparse.Namespace) -> int:
         except KeyError:
             print(f"No answer #{args.answer_id}.", file=sys.stderr)
             return 1
+        except ValueError as e:
+            print(str(e), file=sys.stderr)
+            return 1
     print(f"Recorded answer #{args.answer_id} as good.")
     for item in promoted:
         print(f"  promoted to reviewed: {item.id} {item.title}")
