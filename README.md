@@ -186,7 +186,8 @@ items with provenance `feedback:<answer>`. A fixed query that runs is kept as a 
 edits an existing rule, so one bad correction cannot overwrite a good one. Drafts are retrieved immediately but rank
 below reviewed and certified items. A draft cited by 2 answers marked good is promoted to `reviewed`; only a person
 certifies. `review` lists the drafts with how often answers citing them were judged good or wrong, and `approve ID`,
-`certify ID` and `reject ID` act on them (a rejected item is archived with its history). `python -m app.seed export`
+`certify ID` and `reject ID` act on them (a rejected item is archived with its history, and it stays out when the
+YAML is imported again; `seed --include-rejected` brings it back). `python -m app.seed export`
 writes the store back to `knowledge/<db>.yaml` for review in git.
 
 ### The learning curve

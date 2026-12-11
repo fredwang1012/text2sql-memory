@@ -153,7 +153,9 @@ class Store:
         if self.get(item.id) is not None:
             raise ValueError(f"item {item.id} already exists")
         now = _now()
-        item = Item(**{**asdict(item), "version": 1, "uses": 0, "created": now, "updated": now})
+        # an id that was archived (rejected) keeps counting from its history, so a version number is never reused
+        version = self._last_archived_version(item.id) + 1
+        item = Item(**{**asdict(item), "version": version, "uses": 0, "created": now, "updated": now})
         with self.conn:
             self._write(item)
         return item
@@ -206,6 +208,14 @@ class Store:
         """Previous versions, oldest first (the current version is not included)."""
         rows = self.conn.execute("SELECT * FROM item_versions WHERE id = ? ORDER BY version", (item_id,)).fetchall()
         return [_row_to_item(r) for r in rows]
+
+    def _last_archived_version(self, item_id: str) -> int:
+        row = self.conn.execute("SELECT MAX(version) FROM item_versions WHERE id = ?", (item_id,)).fetchone()
+        return row[0] or 0
+
+    def is_archived(self, item_id: str) -> bool:
+        """True for an item that was removed with archive() and not added again: it has a history but no current row."""
+        return self.get(item_id) is None and self._last_archived_version(item_id) > 0
 
     def list(self, db_id: str, kind: str | None = None, status: str | None = None) -> list[Item]:
         sql, args = "SELECT * FROM items WHERE db_id = ?", [db_id]

@@ -78,6 +78,21 @@ def test_cli_seed_writes_vectors(tmp_path, monkeypatch):
         assert s.vector("s-1") is not None
 
 
+def test_seed_leaves_a_rejected_rule_out_until_asked(tmp_path, capsys):
+    path = tmp_path / "shop.yaml"
+    path.write_text(YAML, encoding="utf-8")
+    assert cli.main(["--db-id", "shop", "seed", "--file", str(path)]) == 0
+    assert cli.main(["reject", "s-1"]) == 0
+    capsys.readouterr()
+    assert cli.main(["--db-id", "shop", "seed", "--file", str(path)]) == 0
+    assert "--include-rejected" in capsys.readouterr().out  # says how to bring it back
+    with Store(settings.memory_db) as s:
+        assert s.get("s-1") is None
+    assert cli.main(["--db-id", "shop", "seed", "--file", str(path), "--include-rejected"]) == 0
+    with Store(settings.memory_db) as s:
+        assert s.get("s-1").version == 2
+
+
 def test_seed_main_writes_vectors(tmp_path, monkeypatch):
     path = tmp_path / "shop.yaml"
     path.write_text(YAML, encoding="utf-8")
