@@ -97,6 +97,17 @@ def test_fixed_sql_becomes_a_draft_example_only_if_it_runs(store, db):
         feedback.mark_wrong(store, _answer(store).id, "  ", learner, db)
 
 
+def test_good_after_wrong_is_refused_and_the_correction_is_kept(store, db):
+    a = _answer(store)
+    fixed = "SELECT SUM(amount) FROM sale WHERE status <> 'void'"
+    added = feedback.mark_wrong(store, a.id, "voided sales must not count", Learner([VOID]), db, fixed_sql=fixed)
+    with pytest.raises(ValueError, match="marked wrong"):
+        feedback.mark_good(store, a.id)
+    kept = store.answer(a.id)
+    assert kept.verdict == "wrong" and kept.correction == "voided sales must not count"
+    assert kept.fixed_sql == fixed and kept.distilled == [i.id for i in added] and len(added) == 2
+
+
 def test_drafts_are_promoted_after_repeated_good_answers(store, db):
     (draft,) = feedback.mark_wrong(store, _answer(store).id, "voids", Learner([VOID]), db)
     first = _answer(store, used=("rev", draft.id))
@@ -157,3 +168,13 @@ def test_cli_feedback_round_trip(monkeypatch, capsys):
     assert cli.main(["good", "42"]) == 1
     assert cli.main(["--db-id", "shop", "ask", "--mode", "schema", "again?"]) == 0
     assert cli.main(["good", "2"]) == 0 and "good" in capsys.readouterr().out
+
+
+def test_cli_good_on_an_answer_marked_wrong_says_why_and_changes_nothing(capsys):
+    with Store(settings.memory_db) as s:
+        a = s.add_answer("shop", "What is the revenue?", "memory", "SELECT 1", [])
+        s.judge(a.id, "wrong", "voided sales must not count")
+    assert cli.main(["good", str(a.id)]) == 1
+    assert "marked wrong" in capsys.readouterr().err
+    with Store(settings.memory_db) as s:
+        assert s.answer(a.id).verdict == "wrong" and s.answer(a.id).correction == "voided sales must not count"
