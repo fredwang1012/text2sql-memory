@@ -59,6 +59,14 @@ def test_stream_and_test_halves_are_disjoint_and_stable(world):
     ("join loan as l on the account", True),
     ("you should group by district", True),
     ("Select the region column instead.", False),
+    # plain English that only happens to use the words
+    ("You should select only the sales from the last year, not all of them.", False),
+    ("Rank the sales in order by date; the earliest comes first.", False),
+    ("A permanent order by the owner is a standing payment, not a sale.", False),
+    # SQL however it is spelled
+    ("use select sum(amount) from sale where status = 'ok'", True),
+    ("it needs SELECT COUNT(*) FROM orders", True),
+    ("sort them: order by amount desc", True),
 ])
 def test_reveals_sql(text, leaks):
     assert learn.reveals_sql(text, "SELECT SUM(amount) FROM sale") is leaks
@@ -103,6 +111,15 @@ def test_corrections_that_reveal_sql_are_not_learned(world, tmp_path):
     assert user.distilled == 0 and data["summary"]["rules_added"] == 0
     assert data["summary"]["revealed_sql"] == data["summary"]["corrections"] > 0
     assert data["checkpoints"][-1]["ex"] == data["checkpoints"][0]["ex"]
+
+
+def test_a_plain_english_correction_that_says_select_and_from_is_learned(world, tmp_path):
+    out = tmp_path / "learn.json"
+    user = User("To get revenue, select every sale from the whole table and add up its amount.")
+    assert learn.main(["--db", "shop", "--start", "empty", "--yes", "--json", str(out)], llm=Model(), learner=user) == 0
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["summary"]["corrections"] > 0 and data["summary"]["revealed_sql"] == 0
+    assert data["summary"]["rules_added"] == 1
 
 
 def test_seeded_start_already_knows_revenue(world, tmp_path):

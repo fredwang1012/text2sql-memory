@@ -31,8 +31,17 @@ from app.stats import compare
 STREAM_SEED = 29  # differs from the seed/eval split's seed, so the two cuts are independent
 PREVIEW_ROWS = 5
 
-# SQL in a simulated correction would hand the answer to the store; such corrections are recorded but not learned from
-_SQL = re.compile(r"\bselect\b[\s\S]+?\bfrom\b|\bjoin\s+\w+(\s+as\s+\w+)?\s+on\b|\bgroup\s+by\b|\border\s+by\b", re.I)
+# SQL in a simulated correction would hand the answer to the store; such corrections are recorded but not learned from.
+# The patterns look for SQL structure, not single words: "select ... from", "order by" and "group by" are ordinary
+# English too ("select only the accounts from Prague", "in order by date", "a permanent order by the owner").
+_ARTICLE = r"(?:the|an?|each|every|this|that|these|those|its|their|his|her|any|some|one|whom?|which)\b"
+_CLAUSE = re.compile(
+    r"\bjoin\s+\w+(\s+as\s+\w+)?\s+on\b"  # JOIN t ON, JOIN t AS x ON
+    rf"|(?<!\bin )\b(?:group|order)\s+by\s+(?!{_ARTICLE})\w",  # GROUP BY key, ORDER BY key
+    re.I)
+_STATEMENT = re.compile(r"\bSELECT\b[\s\S]+?\bFROM\b")  # in capitals, which plain English never is
+_SELECT = re.compile(r"\bselect\b", re.I)
+_TABLE = re.compile(r"\b(?:from|join)\s+[`\"\[]?(\w+)", re.I)
 
 
 def split_stream(questions: list[bird.Question], fraction: float = 0.5,
@@ -43,8 +52,19 @@ def split_stream(questions: list[bird.Question], fraction: float = 0.5,
 
 
 def reveals_sql(text: str, gold_sql: str) -> bool:
+    """True when a correction carries SQL: the gold query itself, a JOIN, GROUP BY or ORDER BY clause, a SELECT ... FROM
+    written in capitals, or a select followed by FROM or JOIN on one of the gold query's tables."""
+    flat = " ".join(text.split())
     gold = " ".join(gold_sql.lower().split())
-    return bool(_SQL.search(text)) or (len(gold) > 20 and gold in " ".join(text.lower().split()))
+    if len(gold) > 20 and gold in flat.lower():
+        return True
+    if _CLAUSE.search(flat) or _STATEMENT.search(flat):
+        return True
+    select = _SELECT.search(flat)
+    if select is None:
+        return False
+    tables = {t.lower() for t in _TABLE.findall(gold_sql)}
+    return any(t.lower() in tables for t in _TABLE.findall(flat, select.end()))
 
 
 def preview(result: ExecResult) -> str:
