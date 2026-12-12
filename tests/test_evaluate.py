@@ -354,3 +354,86 @@ def test_coverage_and_warnings_are_recorded(world, tmp_path):
     count = next(r for r in res["memory"]["questions"] if r["sql"] == GOLD["number of sales"])
     assert count["coverage"] is None  # COUNT(*) needs no column
     assert all(r["warnings"] == [] for r in res["memory"]["questions"])
+
+
+def test_a_failed_call_is_not_scored_as_a_wrong_answer(world):
+    qs = evaluate.eval_questions("shop")
+    count_q = next(q for q in qs if "number of sales" in q.question)  # the fake gets these right in every mode
+    out = evaluate.run_mode("schema", qs, "shop", TimeoutLLM(failing=[count_q.question_id]))
+    failed = [r for r in out["questions"] if r["call_failed"]]
+    assert [r["question_id"] for r in failed] == [count_q.question_id]
+    s = out["summary"]
+    assert s["n"] == len(qs) and s["n_call_failed"] == 1 and s["n_answered"] == len(qs) - 1
+    right = sum("number of sales" in q.question for q in qs) - 1
+    assert s["correct"] == right
+    assert s["ex"] == pytest.approx(right / (len(qs) - 1))  # over answered questions only
+    assert s["ex_all"] == pytest.approx(right / len(qs))  # the old figure: a failed call counted as wrong
+    assert s["error_rate"] == 0.0  # the failed call is not a SQL error either
+
+
+def test_an_ordinary_exception_is_still_scored_as_wrong(world):
+    qs = evaluate.eval_questions("shop")
+    llm = FlakyLLM()
+    llm.fail_on = f"({qs[0].question_id})"
+    out = evaluate.run_mode("schema", qs, "shop", llm)
+    assert out["summary"]["n_call_failed"] == 0 and not any(r["call_failed"] for r in out["questions"])
+
+
+def test_paired_tests_leave_out_questions_whose_call_failed(world, tmp_path, capsys):
+    qs = evaluate.eval_questions("shop")
+
+    class FailsInSchemaMode(GatedLLM):
+        def generate(self, question, schema_text, items):
+            if not items and f"({qs[0].question_id})" in question:
+                raise LLMTransient("APITimeoutError")
+            return super().generate(question, schema_text, items)
+
+    out = tmp_path / "r.json"
+    assert evaluate.main(["--db", "shop", "--modes", "schema", "memory", "--yes", "--json", str(out)],
+                         llm=FailsInSchemaMode()) == 0
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["results"]["schema"]["summary"]["n_call_failed"] == 1
+    assert data["results"]["memory"]["summary"]["n_call_failed"] == 0
+    assert data["comparisons"]["memory vs schema"]["n"] == len(qs) - 1
+    shown = capsys.readouterr().out
+    assert "failed" in shown and "--resume" in shown
+
+
+class CountingLLM(GatedLLM):
+    def __init__(self, failing=()):
+        super().__init__()
+        self.failing = failing
+
+    def generate(self, question, schema_text, items):
+        if any(f"({i})" in question for i in self.failing):
+            raise LLMTransient("APITimeoutError")
+        return super().generate(question, schema_text, items)
+
+
+def test_resume_reruns_only_failed_and_missing_questions(world, tmp_path):
+    qs = evaluate.eval_questions("shop")
+    out = tmp_path / "r.json"
+    args = ["--db", "shop", "--modes", "schema", "memory", "--yes", "--json", str(out)]
+    assert evaluate.main(args + ["--limit", "4"], llm=CountingLLM(failing=[qs[1].question_id])) == 0
+    llm = CountingLLM()
+    assert evaluate.main(["--db", "shop", "--modes", "schema", "memory", "--yes", "--resume", str(out)], llm=llm) == 0
+    asked = [q for q, _, _ in llm.seen]
+    # per mode: question 1 failed before, questions 4 and on were never asked
+    expected = [q.question for q in qs if q is qs[1] or q in qs[4:]]
+    assert sorted(asked) == sorted(expected * 2)
+    data = json.loads(out.read_text(encoding="utf-8"))  # written back to the resumed file
+    for mode in ("schema", "memory"):
+        rows = data["results"][mode]["questions"]
+        assert [r["question_id"] for r in rows] == [q.question_id for q in qs]
+        assert not any(r["call_failed"] for r in rows)
+
+
+def test_resume_refuses_a_file_from_a_different_setup(world, tmp_path, capsys):
+    out = tmp_path / "r.json"
+    assert evaluate.main(["--db", "shop", "--modes", "schema", "--yes", "--limit", "2", "--json", str(out)],
+                         llm=GatedLLM()) == 0
+    world.write_text(world.read_text(encoding="utf-8").replace("sum of sale.amount", "sum of amounts"),
+                     encoding="utf-8")
+    llm = GatedLLM()
+    assert evaluate.main(["--db", "shop", "--modes", "schema", "--yes", "--resume", str(out)], llm=llm) == 1
+    assert "knowledge_sha256" in capsys.readouterr().err and llm.seen == []

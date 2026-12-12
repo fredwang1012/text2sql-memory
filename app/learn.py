@@ -82,9 +82,12 @@ def store_counts(store: Store, db_id: str) -> dict[str, int]:
 
 
 def checkpoint(after: int, test: list[bird.Question], db_id: str, llm, store: Store, db_file: Path) -> dict:
+    """EX over the test questions whose model call worked; failed calls are counted and left out of the paired test."""
     out = run_mode("memory", test, db_id, llm, store, db_file)
-    return {"after": after, "ex": out["summary"]["ex"], "items": store_counts(store, db_id),
-            "questions": [{"question_id": r["question_id"], "correct": r["correct"]} for r in out["questions"]]}
+    return {"after": after, "ex": out["summary"]["ex"], "call_failed": out["summary"]["n_call_failed"],
+            "items": store_counts(store, db_id),
+            "questions": [{"question_id": r["question_id"], "correct": r["correct"], "call_failed": r["call_failed"]}
+                          for r in out["questions"]]}
 
 
 def step(q: bird.Question, db_id: str, llm, learner, store: Store, db_file: Path, schema: str) -> dict:
@@ -100,6 +103,8 @@ def step(q: bird.Question, db_id: str, llm, learner, store: Store, db_file: Path
     event = {"question_id": q.question_id, "correct": correct, "error": res.error, "items_used": res.items_used,
              "added": [], "promoted": [], "correction": None, "revealed_sql": False, "feedback_error": None,
              "call_failed": failed}
+    if failed:  # the model never answered, so there is nothing to confirm or correct
+        return event
     record = feedback.record(store, db_id, q.question, "memory", res)
     try:
         if correct:
@@ -150,9 +155,11 @@ def run_loop(stream: list[bird.Question], test: list[bird.Question], db_id: str,
 
 def summarize(state: dict) -> dict:
     events, cps = state["events"], state["checkpoints"]
+    answered = [e for e in events if not e.get("call_failed")]
     out = {
         "stream_n": len(events),
-        "stream_ex": sum(e["correct"] for e in events) / len(events) if events else 0.0,
+        "stream_call_failed": len(events) - len(answered),
+        "stream_ex": sum(e["correct"] for e in answered) / len(answered) if answered else 0.0,
         "corrections": sum(e["correction"] is not None for e in events),
         "revealed_sql": sum(e["revealed_sql"] for e in events),
         "rules_added": sum(len(e["added"]) for e in events),
@@ -184,6 +191,9 @@ def format_report(state: dict) -> str:
         lines.append(f"Held-out change, last vs first checkpoint: {t['ex_diff']:+.1%} "
                      f"[{t['ci95'][0]:+.1%}, {t['ci95'][1]:+.1%}], {t['only_a']} gained, {t['only_b']} lost, "
                      f"McNemar p = {t['p_mcnemar']:.3f}")
+    failed = s["stream_call_failed"] + sum(cp.get("call_failed", 0) for cp in state["checkpoints"])
+    if failed:
+        lines.append(f"Model calls that failed (left out of EX and the paired test, not learned from): {failed}")
     if s["feedback_errors"]:
         lines.append(f"Feedback steps that failed (the question still counts): {s['feedback_errors']}")
     return "\n".join(lines)

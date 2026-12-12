@@ -136,3 +136,34 @@ def test_options_are_checked(world, capsys):
     assert "empty" in capsys.readouterr().err
     with pytest.raises(SystemExit):
         learn.main(["--db", "shop", "--stream-fraction", "1.5", "--yes"])
+
+
+class FlakyModel(Model):
+    """Times out on the listed question ids."""
+
+    def __init__(self, failing):
+        super().__init__()
+        self.failing = failing
+
+    def generate(self, question, schema_text, items):
+        if any(f"({i})" in question for i in self.failing):
+            from app.llm import LLMTransient
+            raise LLMTransient("APITimeoutError")
+        return super().generate(question, schema_text, items)
+
+
+def test_failed_calls_are_left_out_of_the_curve_and_not_learned_from(world, tmp_path):
+    stream, test = learn.split_stream(evaluate.eval_questions("shop"))
+    revenue = next(q for q in stream if "total revenue" in q.question)
+    out = tmp_path / "learn.json"
+    user = User()
+    failing = [revenue.question_id, test[0].question_id]
+    assert learn.main(["--db", "shop", "--start", "empty", "--yes", "--json", str(out)],
+                      llm=FlakyModel(failing), learner=user) == 0
+    data = json.loads(out.read_text(encoding="utf-8"))
+    event = next(e for e in data["events"] if e["question_id"] == revenue.question_id)
+    assert event["call_failed"] and event["correction"] is None
+    assert revenue.question not in {q for q, _ in user.corrected}  # nothing to correct: the model never answered
+    assert data["summary"]["stream_call_failed"] == 1
+    assert all(cp["call_failed"] == 1 for cp in data["checkpoints"])
+    assert data["summary"]["held_out"]["n"] == len(test) - 1
