@@ -95,7 +95,10 @@ Execution is read-only: a single `SELECT` or `WITH` statement, opened with `mode
 
 Every item has a status (`draft`, `reviewed`, `certified`), a version history and a provenance label. Items are
 edited as YAML in `knowledge/<db>.yaml` and imported with `python -m app.cli seed`; an edited item becomes a new
-version. `knowledge/financial.yaml` holds 40 hand-written items for the `financial` database.
+version. `knowledge/financial.yaml` holds 40 hand-written items for the `financial` database. 9 of them are worked
+`example` items (a question and its SQL) written from seed-split questions; the flat-RAG `docs` baseline gets no
+examples, so part of a gap between `memory` and `docs` may come from the examples alone (`--exclude-kinds example`
+measures it).
 
 Provenance names every source a claim rests on: `schema` (table and column definitions), `docs` (BIRD's
 `database_description` files), `data` (checked by querying the database) and `seed:<id>` (the evidence of that
@@ -195,8 +198,10 @@ py -3.12 -m uv run python -m app.cli wrong 12 "revenue excludes voided sales" --
 
 A correction is distilled by the model into at most 3 general rules (not a copy of the question), stored as `draft`
 items with provenance `feedback:<answer>`. A fixed query that runs is kept as a draft `example`. A correction never
-edits an existing rule, so one bad correction cannot overwrite a good one. Drafts are retrieved immediately but rank
-below reviewed and certified items. A draft cited by good answers to 2 different questions is promoted to `reviewed`;
+edits an existing rule, so one bad correction cannot overwrite a good one. Drafts are retrieved immediately. Among
+exact term matches, certified and reviewed items come before drafts; in the search that fills the other slots, status
+only breaks ties between equal scores (rounded to two decimals), so a draft that matches the question better can still
+rank above a reviewed rule. A draft cited by good answers to 2 different questions is promoted to `reviewed`;
 only a person certifies. `review` lists the drafts with how many questions citing them were judged good or wrong, and
 `approve ID`, `certify ID` and `reject ID` act on them (a rejected item is archived with its history, and it stays out
 when the YAML is imported again; `seed --include-rejected` brings it back). Importing the YAML again never lowers a
@@ -211,7 +216,8 @@ py -3.12 -m uv run python -m app.learn --json learn.json
 ```
 
 This simulates users on BIRD. The eval split is cut again, by a hash of the question id, into a stream and a held-out
-test half (38 and 38 on `financial`). Stream questions are answered one at a time in memory mode. A wrong answer is
+test half (43 and 33 on `financial`: the cut is by hash, so the halves are not equal; one test question is 3.0
+points). Stream questions are answered one at a time in memory mode. A wrong answer is
 corrected by a simulated user: a model that sees the gold query and its result and must explain the mistake in
 business terms. Corrections that contain SQL are recorded but not learned from, so the gold query cannot leak into
 the store. The correction then goes through the same distillation as a real user's. A right answer confirms the rules
