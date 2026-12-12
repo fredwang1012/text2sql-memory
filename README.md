@@ -38,20 +38,29 @@ py -3.12 -m uv run python -m app.evaluate    # the comparison, see below
 warnings about the result and the first rows.
 `python -m app.cli items` lists what is stored. Settings come from the environment or `.env`: `LLM_PROVIDER` (see
 below), `LLM_MODEL` (default `claude-opus-5-5`), `LLM_EFFORT` (default `medium`, Anthropic only), `EMBED` (`auto` or
-`off`), `DB_ID`, `DATA_DIR` and `MEMORY_DB`.
+`off`), `LLM_NUM_CTX` (context window, see below), `DB_ID`, `DATA_DIR` and `MEMORY_DB`.
 
 ### Choosing a model
 
 The comparison needs a model to write the SQL; it does not have to be Claude. `LLM_PROVIDER=anthropic` (the default)
 uses the Anthropic API with structured outputs. `LLM_PROVIDER=openai` uses any OpenAI-compatible `/chat/completions`
-endpoint in JSON mode, set by `LLM_BASE_URL`, `LLM_MODEL` and, when the endpoint needs one, `LLM_API_KEY`:
+endpoint in JSON mode, set by `LLM_BASE_URL`, `LLM_MODEL` and, when the endpoint needs one, `LLM_API_KEY`.
+`LLM_PROVIDER=ollama` uses Ollama's native `/api/chat` at `LLM_BASE_URL` (with or without the `/v1` suffix):
 
 | Option | Cost | Notes |
 | --- | --- | --- |
-| Ollama, local | Free | No key and no rate limit. A coder model such as Qwen2.5-Coder; the `financial` schema prompt needs a context window of at least 8K tokens. |
+| Ollama, local | Free | No key and no rate limit. A coder model such as Qwen2.5-Coder; the `financial` schema prompt needs a context window of at least 8K tokens. Use `LLM_PROVIDER=ollama` (see below). |
 | Gemini API | Free tier | OpenAI-compatible endpoint; limits depend on the model. |
 | OpenRouter `:free` models | Free | Low daily request caps, so a full run can take more than a day. |
 | Anthropic API | Paid | The default. |
+
+**Context window.** Ollama's default window is 4K tokens on most GPUs, and it cuts a longer prompt without an error,
+so the model answers a question it only partly saw. `LLM_PROVIDER=ollama` sends the window with every request:
+`LLM_NUM_CTX`, 16384 by default. With `LLM_PROVIDER=openai` against Ollama the server decides: start it with
+`OLLAMA_CONTEXT_LENGTH=16384` and set `LLM_NUM_CTX` to the same value. Either way the token counts of every call are
+recorded per question in `results.json` (`prompt_tokens`, `completion_tokens`), together with `num_ctx`, and a
+prompt that uses 95% or more of the window is flagged (`near_context_limit`) and warned about while the run goes on.
+With Anthropic the counts show what a run cost.
 
 Rate limits (HTTP 429) and server errors are retried up to 3 times with backoff, honouring `Retry-After`. Any model
 works for the claim being tested, because every mode uses the same one; numbers from different models are not

@@ -122,3 +122,22 @@ def test_other_type_errors_are_not_swallowed(monkeypatch):
     llm._client = Boom()
     with pytest.raises(TypeError, match="something else"):
         llm.generate("q", "s", [])
+
+
+def test_anthropic_token_usage_is_kept(monkeypatch):
+    from types import SimpleNamespace
+
+    from app.llm import Draft
+
+    draft = Draft(sql="SELECT 1", items_used=[], assumptions="")
+    usage = SimpleNamespace(input_tokens=5100, output_tokens=220, cache_read_input_tokens=None)
+
+    class Client:
+        messages = SimpleNamespace(parse=lambda **kw: SimpleNamespace(stop_reason="end_turn", parsed_output=draft,
+                                                                      usage=usage))
+
+    obj = AnthropicLLM()
+    obj._client = Client()
+    assert obj.generate("q", "s", []) == draft
+    assert obj.usage_log == [{"prompt_tokens": 5100, "completion_tokens": 220}]
+    assert obj.num_ctx is None
