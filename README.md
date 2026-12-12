@@ -187,7 +187,9 @@ edits an existing rule, so one bad correction cannot overwrite a good one. Draft
 below reviewed and certified items. A draft cited by good answers to 2 different questions is promoted to `reviewed`;
 only a person certifies. `review` lists the drafts with how many questions citing them were judged good or wrong, and
 `approve ID`, `certify ID` and `reject ID` act on them (a rejected item is archived with its history, and it stays out
-when the YAML is imported again; `seed --include-rejected` brings it back). `python -m app.seed export` writes the
+when the YAML is imported again; `seed --include-rejected` brings it back). Importing the YAML again never lowers a
+status set in the store (certified > reviewed > draft), so a certification or a promotion survives a re-seed;
+`seed --reset-status` takes the file's status instead. `python -m app.seed export` writes the
 store back to `knowledge/<db>.yaml` for review in git.
 
 ### The learning curve

@@ -103,6 +103,23 @@ def test_seed_leaves_a_rejected_rule_out_until_asked(tmp_path, capsys):
         assert s.get("s-1").version == 2
 
 
+def test_seed_again_keeps_a_certified_rule_certified(tmp_path, capsys):
+    path = tmp_path / "shop.yaml"
+    path.write_text(YAML, encoding="utf-8")
+    assert cli.main(["--db-id", "shop", "seed", "--file", str(path)]) == 0
+    assert cli.main(["certify", "s-1"]) == 0
+    with Store(settings.memory_db) as s:
+        version = s.get("s-1").version
+    capsys.readouterr()
+    assert cli.main(["--db-id", "shop", "seed", "--file", str(path)]) == 0
+    assert "--reset-status" in capsys.readouterr().out  # says a status was kept and how to override it
+    with Store(settings.memory_db) as s:
+        assert s.get("s-1").status == "certified" and s.get("s-1").version == version
+    assert cli.main(["--db-id", "shop", "seed", "--file", str(path), "--reset-status"]) == 0
+    with Store(settings.memory_db) as s:
+        assert s.get("s-1").status == "draft"
+
+
 def test_seed_main_writes_vectors(tmp_path, monkeypatch):
     path = tmp_path / "shop.yaml"
     path.write_text(YAML, encoding="utf-8")

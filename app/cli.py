@@ -134,10 +134,13 @@ def _set_status(status: str):
 def _seed(args: argparse.Namespace) -> int:
     path = args.file or knowledge_path(args.db_id)
     with Store(settings.memory_db, embedder=get_embedder()) as store:
-        counts = import_yaml(store, path, include_rejected=args.include_rejected)
+        counts = import_yaml(store, path, include_rejected=args.include_rejected, reset_status=args.reset_status)
     print(counts)
     if counts["rejected"]:
         print(f"{counts['rejected']} rejected rule(s) were left out. `seed --include-rejected` brings them back.")
+    if counts["kept_status"]:
+        print(f"{counts['kept_status']} rule(s) kept a status set here that is higher than the file's "
+              "(certified or reviewed). `seed --reset-status` takes the file's status instead.")
     return 0
 
 
@@ -159,6 +162,8 @@ def main(argv: list[str] | None = None) -> int:
     seed = sub.add_parser("seed", help="import the knowledge YAML")
     seed.add_argument("--file", type=Path, default=None)
     seed.add_argument("--include-rejected", action="store_true", help="also add back rules that were rejected")
+    seed.add_argument("--reset-status", action="store_true",
+                      help="take each rule's status from the file, even if it was certified or promoted here")
     seed.set_defaults(func=_seed)
     sub.add_parser("items", help="list stored items").set_defaults(func=_items)
     good = sub.add_parser("good", help="mark an answer as right")
