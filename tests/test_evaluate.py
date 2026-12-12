@@ -437,3 +437,43 @@ def test_resume_refuses_a_file_from_a_different_setup(world, tmp_path, capsys):
     llm = GatedLLM()
     assert evaluate.main(["--db", "shop", "--modes", "schema", "--yes", "--resume", str(out)], llm=llm) == 1
     assert "knowledge_sha256" in capsys.readouterr().err and llm.seen == []
+
+
+class TokenLLM(GatedLLM):
+    """Reports prompt sizes like a real backend: long for revenue questions, short for the rest."""
+    num_ctx = 4096
+
+    def __init__(self):
+        super().__init__()
+        self.usage_log = []
+
+    def generate(self, question, schema_text, items):
+        tokens = 4000 if "total revenue" in question else 1000
+        self.usage_log.append({"prompt_tokens": tokens, "completion_tokens": 50})
+        return super().generate(question, schema_text, items)
+
+
+def test_prompt_tokens_are_recorded_and_a_full_context_is_flagged(world, tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(settings, "llm_provider", "ollama")
+    monkeypatch.setattr(settings, "llm_num_ctx", 4096)
+    out = tmp_path / "r.json"
+    assert evaluate.main(["--db", "shop", "--modes", "schema", "--yes", "--json", str(out)], llm=TokenLLM()) == 0
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["num_ctx"] == 4096
+    rows = data["results"]["schema"]["questions"]
+    revenue = [r for r in rows if r["prompt_tokens"] == 4000]
+    assert revenue and all(r["near_context_limit"] for r in revenue)
+    assert all(r["completion_tokens"] == 50 for r in rows)
+    assert not any(r["near_context_limit"] for r in rows if r["prompt_tokens"] == 1000)
+    s = data["results"]["schema"]["summary"]
+    assert s["n_near_context_limit"] == len(revenue) and s["max_prompt_tokens"] == 4000
+    assert s["prompt_tokens"] == sum(r["prompt_tokens"] for r in rows)
+    captured = capsys.readouterr()
+    assert "context window" in captured.err  # warned while running, so a long run can be stopped
+    assert "may have been cut" in captured.out and "LLM_NUM_CTX" in captured.out
+
+
+def test_a_model_without_token_counts_records_none(world):
+    out = evaluate.run_mode("schema", evaluate.eval_questions("shop", limit=2), "shop", GatedLLM())
+    assert all(r["prompt_tokens"] is None and not r["near_context_limit"] for r in out["questions"])
+    assert out["summary"]["n_near_context_limit"] == 0 and out["summary"]["max_prompt_tokens"] is None

@@ -1,7 +1,11 @@
 """SQL generation: the prompt, the structured Draft, a protocol so tests can use a fake, and two backends.
 
 The Anthropic backend uses structured outputs. The OpenAI-compatible backend talks to any /chat/completions endpoint
-in JSON mode (Ollama, Gemini, OpenRouter, Groq, vLLM and others) and validates the reply against the same model.
+in JSON mode (Ollama, Gemini, OpenRouter, Groq, vLLM and others) and validates the reply against the same model. The
+Ollama backend uses Ollama's native /api/chat, so it can set the context window per request.
+
+Every backend keeps the token counts of each call in usage_log, and num_ctx is the context window it knows of (None
+when unknown), so a run can record prompt sizes and warn when a prompt nearly fills the window.
 """
 import json
 import re
@@ -136,6 +140,19 @@ def build_repair_text(question: str, schema_text: str, items: list[Item], sql: s
 class _Backend:
     """generate and repair on top of one structured call; subclasses implement structured()."""
 
+    num_ctx: int | None = None  # the context window in tokens, when known
+
+    @property
+    def usage_log(self) -> list[dict]:
+        """prompt_tokens and completion_tokens of every call so far, in order (None where the reply had no count)."""
+        if not hasattr(self, "_usage_log"):
+            self._usage_log: list[dict] = []
+        return self._usage_log
+
+    def _log_usage(self, prompt_tokens, completion_tokens) -> None:
+        as_int = lambda v: v if isinstance(v, int) and not isinstance(v, bool) else None  # noqa: E731
+        self.usage_log.append({"prompt_tokens": as_int(prompt_tokens), "completion_tokens": as_int(completion_tokens)})
+
     def structured(self, system: str, user_text: str, output: type[T]) -> T:
         raise NotImplementedError
 
@@ -196,6 +213,8 @@ class AnthropicLLM(_Backend):
             raise LLMTransient("Anthropic API rate limit reached (HTTP 429)") from e
         except anthropic.APIStatusError as e:  # overloaded, server error, bad request: what the SDK's retries left over
             raise LLMTransient(f"Anthropic API answered HTTP {e.status_code}{_api_reason(e)}") from e
+        usage = getattr(response, "usage", None)
+        self._log_usage(getattr(usage, "input_tokens", None), getattr(usage, "output_tokens", None))
         if response.stop_reason == "refusal":
             raise LLMRefusal("the model refused to answer this question")
         if response.parsed_output is None:
@@ -204,6 +223,7 @@ class AnthropicLLM(_Backend):
 
 
 MAX_RETRIES = 3  # for rate limits and server errors, which free tiers hit often
+OLLAMA_DEFAULT_CTX = 16384  # the financial prompt needs about 8K; Ollama's own default (4K on most GPUs) cuts it
 MAX_WAIT_S = 60.0
 _RETRY_STATUS = {408, 409, 429, 500, 502, 503, 504}
 _JSON_OBJECT = re.compile(r"\{.*\}", re.S)
@@ -221,8 +241,19 @@ def _retry_after(headers) -> float | None:
         return None
 
 
+def effective_num_ctx() -> int | None:
+    """The context window the configured backend runs with, as far as this code knows: LLM_NUM_CTX if set, else the
+    Ollama backend's default, else None (the Anthropic API, or an OpenAI-compatible server whose setting is unknown)."""
+    if settings.llm_num_ctx:
+        return settings.llm_num_ctx
+    return OLLAMA_DEFAULT_CTX if settings.llm_provider == "ollama" else None
+
+
 class OpenAICompatLLM(_Backend):
-    """Any OpenAI-compatible /chat/completions endpoint, in JSON mode. A key is optional (Ollama needs none)."""
+    """Any OpenAI-compatible /chat/completions endpoint, in JSON mode. A key is optional (Ollama needs none).
+    The context window is the server's business here; num_ctx is only what LLM_NUM_CTX says it is."""
+
+    endpoint = "/chat/completions"
 
     def __init__(self, base_url: str | None = None, model: str | None = None, api_key: str | None = None,
                  sleep=time.sleep):
@@ -231,13 +262,14 @@ class OpenAICompatLLM(_Backend):
         key = settings.llm_api_key
         self.api_key = api_key if api_key is not None else (key.get_secret_value() if key else None)
         self.sleep = sleep
+        self.num_ctx = settings.llm_num_ctx
 
     def _send(self, payload: dict) -> dict:
         """POST the payload; returns the decoded reply. Raises urllib errors as they come."""
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
-        req = urllib.request.Request(f"{self.base_url}/chat/completions", data=json.dumps(payload).encode(),
+        req = urllib.request.Request(f"{self.base_url}{self.endpoint}", data=json.dumps(payload).encode(),
                                      headers=headers, method="POST")
         with urllib.request.urlopen(req, timeout=300) as resp:
             return json.loads(resp.read().decode("utf-8"))
@@ -265,6 +297,9 @@ class OpenAICompatLLM(_Backend):
             "temperature": 0,
         }
         reply = self._post(payload)
+        usage = reply.get("usage") if isinstance(reply, dict) else None
+        usage = usage if isinstance(usage, dict) else {}
+        self._log_usage(usage.get("prompt_tokens"), usage.get("completion_tokens"))
         try:
             choice = reply["choices"][0]
             text = choice["message"].get("content") or ""
@@ -272,20 +307,58 @@ class OpenAICompatLLM(_Backend):
             raise LLMRefusal("the model returned no answer") from e
         if choice.get("finish_reason") == "content_filter":
             raise LLMRefusal("the model refused to answer this question")
-        match = _JSON_OBJECT.search(text)  # tolerate code fences or a stray sentence around the object
-        try:
-            return output.model_validate_json(match.group(0) if match else text)
-        except ValidationError as e:
-            raise LLMRefusal("the model returned no structured answer") from e
+        return _parse(text, output)
+
+
+def _parse(text: str, output: type[T]) -> T:
+    match = _JSON_OBJECT.search(text)  # tolerate code fences or a stray sentence around the object
+    try:
+        return output.model_validate_json(match.group(0) if match else text)
+    except ValidationError as e:
+        raise LLMRefusal("the model returned no structured answer") from e
+
+
+class OllamaLLM(OpenAICompatLLM):
+    """Ollama's native /api/chat. Unlike its OpenAI-compatible route it takes options.num_ctx, so a long prompt is not
+    cut silently at the server's default window, and its format field constrains the reply to the JSON schema.
+    LLM_BASE_URL may name the server with or without the /v1 suffix of the OpenAI-compatible route."""
+
+    endpoint = "/api/chat"
+
+    def __init__(self, base_url: str | None = None, model: str | None = None, api_key: str | None = None,
+                 sleep=time.sleep):
+        super().__init__(base_url, model, api_key, sleep)
+        self.base_url = re.sub(r"/v1$", "", self.base_url)
+        self.num_ctx = settings.llm_num_ctx or OLLAMA_DEFAULT_CTX
+
+    def structured(self, system: str, user_text: str, output: type[T]) -> T:
+        payload = {
+            "model": self.model,
+            "messages": [{"role": "system", "content": system + json_instructions(output)},
+                         {"role": "user", "content": user_text}],
+            "stream": False,
+            "format": output.model_json_schema(),
+            "options": {"temperature": 0, "num_ctx": self.num_ctx},
+        }
+        reply = self._post(payload)
+        reply = reply if isinstance(reply, dict) else {}
+        self._log_usage(reply.get("prompt_eval_count"), reply.get("eval_count"))
+        message = reply.get("message")
+        text = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(text, str) or not text:
+            raise LLMRefusal("the model returned no answer")
+        return _parse(text, output)
 
 
 def make_llm() -> LLM:
     """The backend chosen by LLM_PROVIDER."""
+    if settings.llm_provider == "ollama":
+        return OllamaLLM()
     return OpenAICompatLLM() if settings.llm_provider == "openai" else AnthropicLLM()
 
 
 def unavailable_hint() -> str:
-    if settings.llm_provider == "openai":
+    if settings.llm_provider in ("openai", "ollama"):
         return (f"The model endpoint {settings.llm_base_url} refused the request. Check LLM_API_KEY, LLM_BASE_URL "
                 "and LLM_MODEL.")
     return "The Anthropic API is not available. Set ANTHROPIC_API_KEY or run `ant auth login`."

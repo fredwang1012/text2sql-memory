@@ -16,12 +16,17 @@ class Settings(BaseSettings):
     data_dir: Path = ROOT / "data"
     # auto: multilingual-e5 embeddings when the "embed" extra is installed, else BM25 only. off: always BM25 only.
     embed: Literal["auto", "off"] = "auto"
-    # anthropic: the Anthropic API. openai: any OpenAI-compatible endpoint at llm_base_url (Ollama, Gemini, OpenRouter)
-    llm_provider: Literal["anthropic", "openai"] = "anthropic"
+    # anthropic: the Anthropic API. openai: any OpenAI-compatible endpoint at llm_base_url (Ollama, Gemini, OpenRouter).
+    # ollama: Ollama's native API at llm_base_url, which sets the context window (llm_num_ctx) on every request
+    llm_provider: Literal["anthropic", "openai", "ollama"] = "anthropic"
     llm_model: str = "claude-opus-5-5"
     llm_effort: str = "medium"  # Anthropic only
     llm_base_url: str = "http://localhost:11434/v1"  # openai provider only; this default is a local Ollama
     llm_api_key: SecretStr | None = None  # openai provider only; Ollama needs none
+    # context window in tokens. ollama provider: sent with every request (default 16384; Ollama's own default is 4096
+    # on most GPUs and silently cuts longer prompts). openai provider: what the server is set to (for Ollama,
+    # OLLAMA_CONTEXT_LENGTH), used only to warn when a prompt nearly fills it
+    llm_num_ctx: int | None = None
     db_id: str = "financial"
     memory_db: Path | None = None  # defaults to data_dir/memory.db
 

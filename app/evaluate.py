@@ -22,7 +22,7 @@ from app.docs import Docs, load_chunks
 from app.embedder import get_embedder
 from app.execute import Result as ExecResult
 from app.execute import run, same_result
-from app.llm import LLM, Draft, LLMTransient, LLMUnavailable, make_llm, unavailable_hint
+from app.llm import LLM, Draft, LLMTransient, LLMUnavailable, effective_num_ctx, make_llm, unavailable_hint
 from app.memory import KINDS, Item, Store
 from app.pipeline import Result, answer
 from app.retrieve import DEFAULT_K
@@ -38,6 +38,7 @@ MODES = ("schema", "docs", "memory")
 COMPARISONS = (("memory", "schema"), ("docs", "schema"), ("memory", "docs"))
 MAX_ROWS = 10**7  # effectively uncapped when scoring: a capped gold and prediction would compare different row subsets
 MAX_FAILURES = 5  # consecutive per-question failures before the run is abandoned
+NEAR_CTX = 0.95  # a prompt using this share of the context window may have been cut by the server
 
 
 class TooManyFailures(RuntimeError):
@@ -94,6 +95,12 @@ def _summary(rows: list[dict]) -> dict:
         # share of the gold query's (non-key) columns named somewhere in the items shown; None for modes without items
         "mean_coverage": _mean(cov) if (cov := [r["coverage"] for r in answered if r.get("coverage") is not None]) else None,
         "by_difficulty": {d: {"n": len(v), "ex": _mean([r["correct"] for r in v])} for d, v in sorted(by_diff.items())},
+        # token counts from the backend (None when it reports none); near_context_limit: the prompt nearly filled the
+        # context window, so the server may have cut it
+        "prompt_tokens": sum(t) if (t := [r["prompt_tokens"] for r in rows if r.get("prompt_tokens")]) else None,
+        "completion_tokens": sum(t) if (t := [r["completion_tokens"] for r in rows if r.get("completion_tokens")]) else None,
+        "max_prompt_tokens": max(t) if (t := [r["prompt_tokens"] for r in rows if r.get("prompt_tokens")]) else None,
+        "n_near_context_limit": sum(bool(r.get("near_context_limit")) for r in rows),
     }
 
 
@@ -158,6 +165,9 @@ def run_mode(mode: str, questions: list[bird.Question], db_id: str, llm: LLM, st
     db_file = db_file or bird.db_path(db_id)
     oracle = _OracleLLM(llm, db_id) if mode == ORACLE else None
     tables = introspect(db_file) if mode in ("docs", "memory") else []
+    usage_log = getattr(llm, "usage_log", None)  # token counts per call, when the backend keeps them
+    num_ctx = getattr(llm, "num_ctx", None)
+    warned_ctx = False
     rows = []
     streak = 0
     for q in questions:
@@ -165,6 +175,7 @@ def run_mode(mode: str, questions: list[bird.Question], db_id: str, llm: LLM, st
             rows.append(done[q.question_id])
             continue
         call_failed = False
+        first_call = len(usage_log) if usage_log is not None else 0
         try:
             if oracle:
                 oracle.evidence = q.evidence
@@ -180,6 +191,16 @@ def run_mode(mode: str, questions: list[bird.Question], db_id: str, llm: LLM, st
             call_failed = isinstance(e, LLMTransient)
             streak += 1
         correct, pred, gold = score(res, q, db_file)
+        calls = usage_log[first_call:] if usage_log is not None else []
+        prompts = [c["prompt_tokens"] for c in calls if c.get("prompt_tokens") is not None]
+        completions = [c["completion_tokens"] for c in calls if c.get("completion_tokens") is not None]
+        prompt_tokens = max(prompts) if prompts else None  # the larger of the first call and the repair
+        near = bool(num_ctx and prompt_tokens and prompt_tokens >= NEAR_CTX * num_ctx)
+        if near and not warned_ctx:
+            warned_ctx = True
+            print(f"Warning: question {q.question_id} in {mode} mode used {prompt_tokens} prompt tokens of a "
+                  f"{num_ctx}-token context window, so the server may have cut it. Raise LLM_NUM_CTX "
+                  "(or OLLAMA_CONTEXT_LENGTH) and run again.", file=sys.stderr, flush=True)
         rows.append({
             "question_id": q.question_id,
             "difficulty": q.difficulty,
@@ -193,6 +214,9 @@ def run_mode(mode: str, questions: list[bird.Question], db_id: str, llm: LLM, st
             "items_shown": [i.id for i in res.shown],
             "warnings": res.warnings,
             "coverage": coverage(referenced_columns(q.sql, tables), res.shown) if tables else None,
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": sum(completions) if completions else None,
+            "near_context_limit": near,
         })
         partial = {"summary": _summary(rows), "questions": rows}
         if progress:
@@ -246,6 +270,16 @@ def format_report(results: dict[str, dict]) -> str:
     if any(r["summary"].get("n_call_failed") for r in results.values()):
         footer += ("\nfailed: questions whose model call failed (rate limit, timeout, server error). They are left out "
                    "of EX, the error rate and the paired tests; `--resume FILE` asks them again.")
+    near = sum(r["summary"].get("n_near_context_limit", 0) for r in results.values())
+    if near:
+        footer += (f"\nWARNING: {near} prompt(s) used {NEAR_CTX:.0%} or more of the context window and may have been "
+                   "cut by the server. Raise LLM_NUM_CTX (ollama provider) or OLLAMA_CONTEXT_LENGTH and run again.")
+    tokens = [r["summary"].get("prompt_tokens") for r in results.values()]
+    if any(tokens):
+        largest = max(r["summary"].get("max_prompt_tokens") or 0 for r in results.values())
+        out_tokens = sum(r["summary"].get("completion_tokens") or 0 for r in results.values())
+        footer += (f"\ntokens: {sum(t or 0 for t in tokens)} prompt (largest prompt {largest}), {out_tokens} completion "
+                   "over the questions above, first call plus any repair.")
     lines.append("\n" + footer)
     if ORACLE in results:
         lines.append("\n* oracle reads the BIRD evidence of the eval questions: an upper-bound reference, not a fair system.")
@@ -260,7 +294,7 @@ def _positive(text: str) -> int:
 
 
 # what a resumed run must share with the file it resumes; a difference would mix two setups in one result
-_RESUME_KEYS = ("db_id", "provider", "model", "effort", "base_url")
+_RESUME_KEYS = ("db_id", "provider", "model", "effort", "base_url", "num_ctx")
 _RESUME_RUN_KEYS = ("git_commit", "knowledge_sha256", "excluded_kinds", "k")
 
 
@@ -270,7 +304,8 @@ def _resume_rows(path: Path, args, questions: list[bird.Question], modes: list[s
     prev = json.loads(path.read_text(encoding="utf-8"))
     now = {"db_id": args.db, "provider": settings.llm_provider, "model": settings.llm_model,
            "effort": settings.llm_effort if settings.llm_provider == "anthropic" else None,
-           "base_url": settings.llm_base_url if settings.llm_provider == "openai" else None}
+           "base_url": settings.llm_base_url if settings.llm_provider in ("openai", "ollama") else None,
+           "num_ctx": effective_num_ctx()}
     knowledge = knowledge_path(args.db)
     now_run = {"git_commit": _git_commit(), "excluded_kinds": list(dict.fromkeys(args.exclude_kinds)), "k": DEFAULT_K,
                "knowledge_sha256": hashlib.sha256(knowledge.read_bytes()).hexdigest() if knowledge.exists() else None}
@@ -294,7 +329,8 @@ def _write_json(path: Path, args, questions: list[bird.Question], modes: list[st
         "provider": settings.llm_provider,
         "model": settings.llm_model,
         "effort": settings.llm_effort if settings.llm_provider == "anthropic" else None,
-        "base_url": settings.llm_base_url if settings.llm_provider == "openai" else None,
+        "base_url": settings.llm_base_url if settings.llm_provider in ("openai", "ollama") else None,
+        "num_ctx": effective_num_ctx(),  # the context window in tokens, None when unknown (Anthropic: 1M)
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "modes_requested": modes,
         "oracle": args.oracle,
@@ -359,6 +395,8 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     print(f"{len(questions)} questions x {len(modes)} modes ({', '.join(modes)}) = {calls} to {2 * calls} LLM calls "
           f"(one call each, a second when the SQL fails to run).")
     where = f"effort: {settings.llm_effort}" if settings.llm_provider == "anthropic" else f"at {settings.llm_base_url}"
+    if settings.llm_provider != "anthropic":
+        where += f", context window {effective_num_ctx() or 'set by the server (LLM_NUM_CTX unset)'}"
     print(f"Model: {settings.llm_model} via {settings.llm_provider}, {where}")
     if not args.yes and input("Proceed? [y/N] ").strip().lower() not in ("y", "yes"):
         print("Cancelled.")

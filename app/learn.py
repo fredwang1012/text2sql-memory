@@ -22,7 +22,7 @@ from app.embedder import get_embedder
 from app.evaluate import (MAX_FAILURES, TooManyFailures, _git_commit, _positive, eval_questions, open_eval_store,
                           run_mode, score)
 from app.execute import Result as ExecResult
-from app.llm import LLMUnavailable, make_llm, unavailable_hint
+from app.llm import LLMUnavailable, effective_num_ctx, make_llm, unavailable_hint
 from app.memory import Store
 from app.pipeline import Result, answer
 from app.schema import schema_text
@@ -235,6 +235,7 @@ def main(argv: list[str] | None = None, llm=None, learner=None) -> int:
     llm = llm or make_llm()
     tmp = tempfile.TemporaryDirectory()
     meta = {"db_id": args.db, "start": args.start, "provider": settings.llm_provider, "model": settings.llm_model,
+            "num_ctx": effective_num_ctx(),
             "stream_fraction": args.stream_fraction, "stream_seed": STREAM_SEED, "checkpoint_every": args.checkpoint_every,
             "stream_ids": [q.question_id for q in stream], "test_ids": [q.question_id for q in test],
             "git_commit": _git_commit(), "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds")}
