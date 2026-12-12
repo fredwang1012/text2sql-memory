@@ -97,7 +97,8 @@ def _wrong(args: argparse.Namespace) -> int:
     for item in added:
         print(f"  {item.id}\t{item.kind}\t{item.title}: {item.body}")
     if added:
-        print("Drafts are used right away, ranked below reviewed rules. `python -m app.cli review` lists them.")
+        print("Drafts are used right away; a reviewed rule comes first only when both match equally well. "
+              "`python -m app.cli review` lists them.")
     return 0
 
 
