@@ -33,9 +33,11 @@ def bootstrap_ci(a: list[bool], b: list[bool], level: float = 0.95, samples: int
 
 
 def compare(rows_a: list[dict], rows_b: list[dict]) -> dict:
-    """Mode A against mode B over the questions both answered (matched by question_id)."""
-    b_by_id = {r["question_id"]: r["correct"] for r in rows_b}
-    pairs = [(r["correct"], b_by_id[r["question_id"]]) for r in rows_a if r["question_id"] in b_by_id]
+    """Mode A against mode B over the questions both answered (matched by question_id). A question whose model call
+    failed in either mode (call_failed) is left out: it says nothing about the mode."""
+    b_by_id = {r["question_id"]: r["correct"] for r in rows_b if not r.get("call_failed")}
+    pairs = [(r["correct"], b_by_id[r["question_id"]]) for r in rows_a
+             if r["question_id"] in b_by_id and not r.get("call_failed")]
     a = [x for x, _ in pairs]
     b = [y for _, y in pairs]
     only_a = sum(x and not y for x, y in pairs)

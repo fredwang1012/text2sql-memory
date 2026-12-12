@@ -22,7 +22,7 @@ from app.docs import Docs, load_chunks
 from app.embedder import get_embedder
 from app.execute import Result as ExecResult
 from app.execute import run, same_result
-from app.llm import LLM, Draft, LLMUnavailable, make_llm, unavailable_hint
+from app.llm import LLM, Draft, LLMTransient, LLMUnavailable, make_llm, unavailable_hint
 from app.memory import KINDS, Item, Store
 from app.pipeline import Result, answer
 from app.retrieve import DEFAULT_K
@@ -72,20 +72,27 @@ def _mean(xs: list[float]) -> float:
 
 
 def _summary(rows: list[dict]) -> dict:
+    """Rates are over the answered questions: a question whose model call failed (call_failed) says nothing about the
+    mode, so it is counted in n_call_failed and left out of EX. ex_all counts it as wrong, as earlier versions did."""
+    answered = [r for r in rows if not r.get("call_failed")]
     by_diff: dict[str, list[dict]] = defaultdict(list)
-    for r in rows:
+    for r in answered:
         by_diff[r["difficulty"] or "unknown"].append(r)
+    correct = sum(r["correct"] for r in answered)
     return {
         "n": len(rows),
-        "correct": sum(r["correct"] for r in rows),
+        "n_answered": len(answered),
+        "n_call_failed": len(rows) - len(answered),
+        "correct": correct,
         "n_gold_error": sum(r["gold_error"] is not None for r in rows),
-        "n_truncated": sum(r["truncated"] for r in rows),
-        "ex": _mean([r["correct"] for r in rows]),
-        "error_rate": _mean([r["error"] is not None for r in rows]),
-        "mean_rules_used": _mean([len(r["items_used"]) for r in rows]),
-        "n_warned": sum(bool(r.get("warnings")) for r in rows),
+        "n_truncated": sum(r["truncated"] for r in answered),
+        "ex": _mean([r["correct"] for r in answered]),
+        "ex_all": correct / len(rows) if rows else 0.0,
+        "error_rate": _mean([r["error"] is not None for r in answered]),
+        "mean_rules_used": _mean([len(r["items_used"]) for r in answered]),
+        "n_warned": sum(bool(r.get("warnings")) for r in answered),
         # share of the gold query's (non-key) columns named somewhere in the items shown; None for modes without items
-        "mean_coverage": _mean(cov) if (cov := [r["coverage"] for r in rows if r.get("coverage") is not None]) else None,
+        "mean_coverage": _mean(cov) if (cov := [r["coverage"] for r in answered if r.get("coverage") is not None]) else None,
         "by_difficulty": {d: {"n": len(v), "ex": _mean([r["correct"] for r in v])} for d, v in sorted(by_diff.items())},
     }
 
@@ -142,16 +149,22 @@ def score(res: Result, q: bird.Question, db_file: Path) -> tuple[bool, ExecResul
 
 def run_mode(mode: str, questions: list[bird.Question], db_id: str, llm: LLM, store: Store | None = None,
              db_file: Path | None = None, progress: Callable[[dict], None] | None = None,
-             docs: Docs | None = None) -> dict:
+             docs: Docs | None = None, done: dict[int, dict] | None = None) -> dict:
     """Run one mode over the questions. Only the question text reaches the pipeline, except in oracle mode.
     progress gets the partial results after every question; TooManyFailures is raised after MAX_FAILURES
-    consecutive failures."""
+    consecutive failures. A question whose model call failed (LLMTransient: rate limit, timeout, server error) is
+    marked call_failed and left out of EX and of the paired tests. done maps question ids to rows already answered
+    in an earlier run (--resume); those questions are not asked again."""
     db_file = db_file or bird.db_path(db_id)
     oracle = _OracleLLM(llm, db_id) if mode == ORACLE else None
     tables = introspect(db_file) if mode in ("docs", "memory") else []
     rows = []
     streak = 0
     for q in questions:
+        if done and q.question_id in done:
+            rows.append(done[q.question_id])
+            continue
+        call_failed = False
         try:
             if oracle:
                 oracle.evidence = q.evidence
@@ -164,12 +177,14 @@ def run_mode(mode: str, questions: list[bird.Question], db_id: str, llm: LLM, st
             raise  # no credentials at all: nothing else will work either
         except Exception as e:  # rate limit, overload, timeout: lose one question, not the run
             res = Result(error=f"{type(e).__name__}: {e}")
+            call_failed = isinstance(e, LLMTransient)
             streak += 1
         correct, pred, gold = score(res, q, db_file)
         rows.append({
             "question_id": q.question_id,
             "difficulty": q.difficulty,
             "correct": correct,
+            "call_failed": call_failed,
             "error": res.error,
             "gold_error": gold.error,
             "truncated": pred.truncated or gold.truncated,
@@ -194,14 +209,14 @@ def comparisons(results: dict[str, dict]) -> dict[str, dict]:
 
 
 def format_report(results: dict[str, dict]) -> str:
-    lines = [f"{'mode':<8} {'n':>4} {'EX':>7} {'errors':>7} {'rules/q':>8} {'coverage':>9} {'warned':>7}"]
+    lines = [f"{'mode':<8} {'n':>4} {'EX':>7} {'errors':>7} {'rules/q':>8} {'coverage':>9} {'warned':>7} {'failed':>7}"]
     for mode, r in results.items():
         s = r["summary"]
         label = "oracle*" if mode == ORACLE else mode
         rules = "n/a" if mode == ORACLE else f"{s['mean_rules_used']:.2f}"  # its one rule is not a store item
         cov = "n/a" if s.get("mean_coverage") is None else f"{s['mean_coverage']:.1%}"
         lines.append(f"{label:<8} {s['n']:>4} {s['ex']:>7.1%} {s['error_rate']:>7.1%} {rules:>8} {cov:>9} "
-                     f"{s.get('n_warned', 0):>7}")
+                     f"{s.get('n_warned', 0):>7} {s.get('n_call_failed', 0):>7}")
     gold_bad = max((r["summary"]["n_gold_error"] for r in results.values()), default=0)
     footer = f"Gold queries that failed to run (counted as wrong): {gold_bad} per mode."
     cut = max((r["summary"]["n_truncated"] for r in results.values()), default=0)
@@ -228,6 +243,9 @@ def format_report(results: dict[str, dict]) -> str:
         lines.append("wins/losses: questions only the first/second mode got right. p: exact McNemar, two-sided.")
     footer += ("\ncoverage: share of the gold query's columns (keys left out) named in the items shown. "
                "warned: queries that ran but returned no rows, an all-NULL column or mostly duplicate rows.")
+    if any(r["summary"].get("n_call_failed") for r in results.values()):
+        footer += ("\nfailed: questions whose model call failed (rate limit, timeout, server error). They are left out "
+                   "of EX, the error rate and the paired tests; `--resume FILE` asks them again.")
     lines.append("\n" + footer)
     if ORACLE in results:
         lines.append("\n* oracle reads the BIRD evidence of the eval questions: an upper-bound reference, not a fair system.")
@@ -239,6 +257,33 @@ def _positive(text: str) -> int:
     if n < 1:
         raise argparse.ArgumentTypeError("must be at least 1")
     return n
+
+
+# what a resumed run must share with the file it resumes; a difference would mix two setups in one result
+_RESUME_KEYS = ("db_id", "provider", "model", "effort", "base_url")
+_RESUME_RUN_KEYS = ("git_commit", "knowledge_sha256", "excluded_kinds", "k")
+
+
+def _resume_rows(path: Path, args, questions: list[bird.Question], modes: list[str]) -> tuple[dict, list[str]]:
+    """The answered rows of an earlier --json file, by mode and question id, and the reasons it cannot be resumed
+    (empty when it can). Rows whose call failed and questions not in this run are dropped, so they are asked again."""
+    prev = json.loads(path.read_text(encoding="utf-8"))
+    now = {"db_id": args.db, "provider": settings.llm_provider, "model": settings.llm_model,
+           "effort": settings.llm_effort if settings.llm_provider == "anthropic" else None,
+           "base_url": settings.llm_base_url if settings.llm_provider == "openai" else None}
+    knowledge = knowledge_path(args.db)
+    now_run = {"git_commit": _git_commit(), "excluded_kinds": list(dict.fromkeys(args.exclude_kinds)), "k": DEFAULT_K,
+               "knowledge_sha256": hashlib.sha256(knowledge.read_bytes()).hexdigest() if knowledge.exists() else None}
+    prev_run = prev.get("run") or {}
+    problems = [f"{k}: {prev.get(k)!r} in the file, {now[k]!r} now" for k in _RESUME_KEYS if prev.get(k) != now[k]]
+    problems += [f"{k}: {prev_run.get(k)!r} in the file, {now_run[k]!r} now" for k in _RESUME_RUN_KEYS
+                 if prev_run.get(k) != now_run[k]]
+    wanted = {q.question_id for q in questions}
+    done = {}
+    for mode in modes:
+        rows = (prev.get("results") or {}).get(mode, {}).get("questions", [])
+        done[mode] = {r["question_id"]: r for r in rows if r["question_id"] in wanted and not r.get("call_failed")}
+    return done, problems
 
 
 def _write_json(path: Path, args, questions: list[bird.Question], modes: list[str], results: dict,
@@ -275,7 +320,12 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     p.add_argument("--limit", type=_positive, default=None, help="only the first N eval questions")
     p.add_argument("--json", type=Path, default=None, help="write the summary and per-question detail here")
     p.add_argument("--yes", action="store_true", help="skip the cost confirmation")
+    p.add_argument("--resume", type=Path, default=None, metavar="FILE",
+                   help="reuse the answered questions of an earlier --json file from the same model, code and knowledge "
+                        "and ask only the failed or missing ones; results go back to FILE unless --json is given")
     args = p.parse_args(argv)
+    if args.resume and not args.json:
+        args.json = args.resume
 
     if bird.data_missing(args.db):
         print(bird.MISSING_MESSAGE, file=sys.stderr)
@@ -291,7 +341,21 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         print(f"No data-dictionary files for {args.db} (database_description/*.csv), so docs mode cannot run. "
               "Rerun scripts/get_bird.py or leave docs out of --modes.", file=sys.stderr)
         return 1
+    done: dict[str, dict[int, dict]] = {}
+    if args.resume:
+        if not args.resume.exists():
+            print(f"No file {args.resume} to resume.", file=sys.stderr)
+            return 1
+        done, problems = _resume_rows(args.resume, args, questions, modes)
+        if problems:
+            print(f"Cannot resume {args.resume}: it was made with a different setup.\n  " + "\n  ".join(problems),
+                  file=sys.stderr)
+            return 1
     calls = len(questions) * len(modes)
+    if done:
+        reused = sum(len(d) for d in done.values())
+        calls -= reused
+        print(f"Resuming {args.resume}: {reused} answered questions are kept, the rest are asked.")
     print(f"{len(questions)} questions x {len(modes)} modes ({', '.join(modes)}) = {calls} to {2 * calls} LLM calls "
           f"(one call each, a second when the SQL fails to run).")
     where = f"effort: {settings.llm_effort}" if settings.llm_provider == "anthropic" else f"at {settings.llm_base_url}"
@@ -302,6 +366,10 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
 
     llm = llm or make_llm()
     results: dict[str, dict] = {}
+    for m in modes:  # a resumed file keeps every mode's answered rows even if this run stops early
+        if done.get(m):
+            kept = [done[m][q.question_id] for q in questions if q.question_id in done[m]]
+            results[m] = {"summary": _summary(kept), "questions": kept}
     store = None
     docs = None
     meta: dict = {}
@@ -328,7 +396,8 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         meta = run_metadata(store, args.db, docs, exclude)
         for mode in modes:
             print(f"Running {mode}...", flush=True)
-            results[mode] = run_mode(mode, questions, args.db, llm, store, progress=progress, docs=docs)
+            results[mode] = run_mode(mode, questions, args.db, llm, store, progress=progress, docs=docs,
+                                     done=done.get(mode))
             save()
     except LLMUnavailable:
         print(unavailable_hint(), file=sys.stderr)

@@ -139,8 +139,8 @@ seed), the questions only one side got right, and an exact two-sided McNemar p-v
 is 1.3 points, so a gap whose interval crosses zero is not a result. `results.json` holds the same plus the SQL, the
 item ids and the outcome of every question.
 
-Options: `--db`, `--modes schema docs memory`, `--limit N`, `--json FILE`, `--oracle`, `--exclude-kinds KIND ...` and
-`--yes`.
+Options: `--db`, `--modes schema docs memory`, `--limit N`, `--json FILE`, `--resume FILE`, `--oracle`,
+`--exclude-kinds KIND ...` and `--yes`.
 
 **Ablation.** `--exclude-kinds` leaves item kinds out of the memory store for that run, for example
 `--modes memory --exclude-kinds example value_hint`. Run it once per kind to see which kinds carry the gain. The
@@ -151,9 +151,12 @@ Per mode, every question costs one LLM call, or two if the first SQL fails to ru
 `--yes` skips the prompt. Try `--limit 5` before a full run.
 
 Memory mode always seeds a temporary store from `knowledge/<db>.yaml`, so a run is reproducible from the committed
-file. Your real `memory.db` is never read or changed. A failed call on one question (a timeout, an overloaded API) is
-recorded as that question's error and the run continues; after 5 failures in a row the run stops and prints the partial
-report. Missing credentials stop it at once. With `--json`, results are saved after every question, together with the
+file. Your real `memory.db` is never read or changed. A failed model call on one question (a rate limit, a timeout, a
+server error) is recorded as `call_failed` and the run continues. Such a question says nothing about the mode, so it is
+left out of EX, the error rate and the paired tests, and the report shows it in a `failed` column (`ex_all` in
+`results.json` still counts it as wrong). After 5 failures in a row the run stops and prints the partial report.
+Missing credentials stop it at once. `--resume FILE` reloads an earlier `--json` file and asks only the questions that
+failed or were never reached; it refuses a file made with a different model, git commit, knowledge file or ablation. With `--json`, results are saved after every question, together with the
 retrieval mode actually used (`hybrid` or `bm25`), the SHA-256 of the knowledge file, the number of items retrieved and
 the git commit.
 
