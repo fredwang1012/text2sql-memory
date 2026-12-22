@@ -6,10 +6,11 @@ few items that matter, and the model writes SQL with them in front of it. The go
 execution accuracy on BIRD, with the BIRD evidence hidden: the schema alone, and flat RAG over the database's data
 dictionary.
 
-**Status:** Tier 1 (retrieval) and Tier 2 (learning from corrections) are built and tested with a fake model. The only
-run against a real model is a pilot from 10 November 2026 on a small local model
-([results/pilot-2026-11-10](results/pilot-2026-11-10/README.md)). It is preliminary: it predates the baselines that
-use the seed split, so no result is claimed yet.
+**Status:** Tier 1 (retrieval) and Tier 2 (learning from corrections) are built and tested with a fake model. Two runs
+against real models exist, both on `financial` only: a pilot on a small local model
+([results/pilot-2026-11-10](results/pilot-2026-11-10/README.md)) and a first run on Claude Haiku 5.5
+([results/haiku55-2026-12-22](results/haiku55-2026-12-22/README.md)). On Haiku 5.5 typed memory beats the schema and
+the data dictionary but not few-shot examples drawn from the same seed split, so the goal above is not met.
 
 ## Why
 
@@ -199,12 +200,20 @@ the row limit counts as wrong and is reported as `n_truncated`.
 
 ### Results
 
-Pending. One pilot exists, from 10 November 2026: Qwen2.5-Coder 7B on a local Ollama server, `financial` only, at an
-earlier state of the code and the knowledge file. It measured 31.6% (`schema`), 35.5% (`docs`) and 55.3% (`memory`) on
-the 76 eval questions, and a learning curve that stayed flat. The files and their caveats are in
-[results/pilot-2026-11-10](results/pilot-2026-11-10/README.md). It did not include `fewshot` or `docs+shots`, so it
-does not yet show that typed memory beats the seed split used raw, and no result is claimed here. The harness itself is
-tested end to end with a fake model, which returns gold SQL only when the needed rule is present.
+Two runs so far, both on the 76 eval questions of `financial`. Neither is a result to cite: one database, and one
+question is 1.3 points.
+
+| Run | `schema` | `docs` | `alldocs` | `fewshot` | `docs+shots` | `memory` | oracle |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Claude Haiku 5.5, BM25, 22 Dec 2026 ([files](results/haiku55-2026-12-22/README.md)) | 50.0% | 47.4% | 43.4% | 56.6% | 59.2% | 56.6% | 52.6% |
+| Qwen2.5-Coder 7B, hybrid, 10 Nov 2026, earlier code ([files](results/pilot-2026-11-10/README.md)) | 31.6% | 35.5% | | | | 55.3% | |
+
+On Haiku 5.5, `memory` beats `docs` (+9.2 points, p = 0.039) but ties `fewshot` and is two questions behind
+`docs+shots`, so the typed, curated store adds nothing measurable over the seed split used raw. The oracle is only two
+questions above `schema`, and 24 of the 76 questions are wrong in every mode including the oracle, so this database
+leaves little room for any knowledge to help a model of this strength. The pilot's large gap for the 7B model did not
+carry over. The harness itself is tested end to end with a fake model, which returns gold SQL only when the needed
+rule is present.
 
 ## Learning from corrections
 
