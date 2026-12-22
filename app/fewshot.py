@@ -21,13 +21,17 @@ CHUNK_MODES = ("docs", ALL_DOCS, DOCS_SHOTS)  # those that need the data-diction
 SHOT_MODES = (FEWSHOT, DOCS_SHOTS)  # those that need seed-split questions
 
 
+def shot(q: bird.Question) -> Item:
+    """A solved question as an example: the question, its evidence as a hint and its gold SQL."""
+    return Item(id=f"shot:{q.question_id}", db_id=q.db_id, kind="example", title=q.question,
+                body=f"Hint: {q.evidence}" if q.evidence else "No hint.", sql=q.sql,
+                provenance=f"seed:{q.question_id}")
+
+
 def load_shots(db_id: str, bird_dir: Path | None = None) -> list[Item]:
     """One example per seed-split question, ordered by question id. Eval-split questions are never read."""
     seed_qs, _ = bird.split(bird.load_questions(db_id, bird_dir))
-    return [Item(id=f"shot:{q.question_id}", db_id=db_id, kind="example", title=q.question,
-                 body=f"Hint: {q.evidence}" if q.evidence else "No hint.", sql=q.sql,
-                 provenance=f"seed:{q.question_id}")
-            for q in sorted(seed_qs, key=lambda q: q.question_id)]
+    return [shot(q) for q in sorted(seed_qs, key=lambda q: q.question_id)]
 
 
 class DocsWithShots(Docs):

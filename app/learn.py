@@ -15,6 +15,10 @@ feeds the store, so its accuracy over checkpoints is the learning curve. The evi
   rules     the correction distilled into up to 3 draft rules, usable at once (the default).
   verified  as rules, but the question is asked again with the new rules in the store, and they are kept only if
             the answer is now right.
+  sql       a user who answers with the right query: a confirmed answer is kept as an example, and a wrong one is
+            replaced by the gold query as an example. No model writes anything.
+  solved    every stream question joins the store as the seed examples did, with its evidence and gold query,
+            whatever the answer was. Not a policy a product could have: the ceiling for a store of examples.
 --approve-wrong P makes the simulated user careless: a wrong answer that ran is approved with probability P instead
 of corrected. The same questions are approved under every policy, so policies can be compared on the same noise.
 """
@@ -34,7 +38,7 @@ from app.embedder import get_embedder
 from app.evaluate import (MAX_FAILURES, TooManyFailures, _git_commit, _positive, eval_questions, open_eval_store,
                           run_mode, score)
 from app.execute import Result as ExecResult
-from app.fewshot import load_shots
+from app.fewshot import load_shots, shot
 from app.llm import LLMUnavailable, effective_num_ctx, make_llm, unavailable_hint
 from app.memory import Store
 from app.pipeline import Result, answer
@@ -43,7 +47,7 @@ from app.stats import compare
 
 STREAM_SEED = 29  # differs from the seed/eval split's seed, so the two cuts are independent
 NOISE_SEED = 31  # which stream questions a careless user approves; independent of both cuts
-POLICIES = ("frozen", "raw", "rules", "verified")
+POLICIES = ("frozen", "raw", "rules", "verified", "sql", "solved")
 PREVIEW_ROWS = 5
 
 # SQL in a simulated correction would hand the answer to the store; such corrections are recorded but not learned from.
@@ -127,14 +131,20 @@ def step(q: bird.Question, db_id: str, llm, learner, store: Store, db_file: Path
              "false_approval": False, "feedback_error": None, "call_failed": failed}
     if failed or policy == "frozen":  # no answer to judge, or a store that takes no feedback
         return event
+    if policy == "solved":  # the question itself joins the examples; there is no verdict
+        if store.get(f"shot:{q.question_id}") is None:
+            event["added"] = [store.add(replace(shot(q), status="reviewed")).id]
+        return event
     record = feedback.record(store, db_id, q.question, "memory", res)
     # a careless user approves a wrong answer, but not one that failed to run
     event["false_approval"] = not correct and res.error is None and carelessly_approved(q.question_id, approve_wrong)
     try:
         if correct or event["false_approval"]:
             event["promoted"] = [i.id for i in feedback.mark_good(store, record.id)]
-            if policy == "raw" and (kept := feedback.keep_answer(store, record.id)) is not None:
+            if policy in ("raw", "sql") and (kept := feedback.keep_answer(store, record.id)) is not None:
                 event["added"] = [kept.id]
+        elif gold.error is None and policy == "sql":  # the user hands over the right query, with no explanation
+            event["added"] = [i.id for i in feedback.mark_wrong(store, record.id, "", learner, db_file, q.sql)]
         elif gold.error is None:  # a broken gold query cannot be explained
             text = learner.correct(q.question, schema, res.sql, preview(pred), q.sql, preview(gold))
             event["correction"] = text

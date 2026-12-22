@@ -35,7 +35,7 @@ def _load(paths: list[Path]) -> dict[tuple[str, float], dict]:
 def summarize(paths: list[Path]) -> list[dict]:
     """One row per (policy, approval rate), in the order frozen, raw, rules, verified, then by rate."""
     groups = _load(paths)
-    order = {"frozen": 0, "raw": 1, "rules": 2, "verified": 3}
+    order = {"frozen": 0, "raw": 1, "rules": 2, "verified": 3, "sql": 4, "solved": 5}
     frozen = next((g for (policy, _), g in sorted(groups.items()) if policy == "frozen"), None)
     rows = []
     for (policy, rate), g in sorted(groups.items(), key=lambda kv: (kv[0][1], order.get(kv[0][0], 9), kv[0][0])):

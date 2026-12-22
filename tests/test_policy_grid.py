@@ -42,19 +42,21 @@ def test_failed_calls_are_counted_in_the_stream_and_in_the_checkpoints(tmp_path)
     assert policy_grid.failed_calls(_result(tmp_path / "bad.json", event_failed=2, test_failed=1)) == 3
 
 
-def test_the_grid_runs_frozen_once_and_the_other_policies_at_every_rate(tmp_path):
+def test_the_grid_runs_frozen_and_solved_once_and_the_other_policies_at_every_rate(tmp_path):
     runs = policy_grid.grid(["a", "b"], [0.0, 0.3], tmp_path)
-    assert len(runs) == 2 * (1 + 3 * 2)
+    assert len(runs) == 2 * (2 + 4 * 2)
     assert [(r.policy, r.approve_wrong) for r in runs if r.db == "a"] == [
-        ("frozen", 0.0), ("raw", 0.0), ("rules", 0.0), ("verified", 0.0), ("raw", 0.3), ("rules", 0.3),
-        ("verified", 0.3)]
+        ("frozen", 0.0), ("solved", 0.0),
+        ("raw", 0.0), ("rules", 0.0), ("verified", 0.0), ("sql", 0.0),
+        ("raw", 0.3), ("rules", 0.3), ("verified", 0.3), ("sql", 0.3)]
     assert {r.path.name for r in runs if r.db == "b" and r.policy == "raw"} == {"b-raw-n00.json", "b-raw-n30.json"}
 
 
-def test_the_grid_always_has_a_frozen_run_even_without_a_zero_rate(tmp_path):
-    runs = policy_grid.grid(["a"], [0.3], tmp_path)
-    assert [(r.policy, r.approve_wrong) for r in runs] == [
-        ("frozen", 0.0), ("raw", 0.3), ("rules", 0.3), ("verified", 0.3)]
+def test_the_grid_can_be_cut_down_to_some_policies(tmp_path):
+    runs = policy_grid.grid(["a"], [0.3], tmp_path, policies=["frozen", "rules"])
+    assert [(r.policy, r.approve_wrong) for r in runs] == [("frozen", 0.0), ("rules", 0.3)]
+    runs = policy_grid.grid(["a"], [0.0, 0.3], tmp_path, policies=["sql", "solved"])
+    assert [(r.policy, r.approve_wrong) for r in runs] == [("solved", 0.0), ("sql", 0.0), ("sql", 0.3)]
 
 
 def _fake_learn(script_dir, body):
@@ -79,12 +81,14 @@ def test_finished_runs_are_skipped_and_the_rest_are_run(tmp_path, capsys):
     out.mkdir()
     _result(out / "a-frozen-n00.json")
     _result(out / "a-raw-n00.json", events=1, checkpoints=1, last_after=0)  # cut off earlier
-    status = policy_grid.main(["--db", "a", "--out", str(out), "--approve-wrong", "0", "--workers", "2"],
+    status = policy_grid.main(["--db", "a", "--out", str(out), "--approve-wrong", "0", "--workers", "2",
+                               "--policies", "frozen", "raw", "rules", "verified"],
                               command=_fake_learn(tmp_path, GOOD))
     assert status == 0
     ran = sorted((out / "calls.txt").read_text().split("\n")[:-1])
     assert ran == ["a raw 0.0", "a rules 0.0", "a verified 0.0"]
-    assert all(policy_grid.finished(r.path) for r in policy_grid.grid(["a"], [0.0], out))
+    assert all(policy_grid.finished(r.path)
+               for r in policy_grid.grid(["a"], [0.0], out, policies=["frozen", "raw", "rules", "verified"]))
     assert (out / "a-raw-n00.log").exists()
     text = capsys.readouterr().out
     assert "a-frozen-n00.json" in text and "already finished" in text

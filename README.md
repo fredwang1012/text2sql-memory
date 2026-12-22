@@ -282,6 +282,8 @@ under each:
 | `raw` | The interaction as it happened: a confirmed answer as an example, a correction in the user's own words as a note on that question. No model distills anything. |
 | `rules` | The correction distilled into up to 3 draft rules, usable at once. The default, and what the pilot ran. |
 | `verified` | As `rules`, but the question is asked again with the new rules in the store, and they are kept only if the answer is now right. One more model call per correction. |
+| `sql` | A user who answers with the right query: a confirmed answer is kept as an example, and a wrong one is replaced by the gold query as an example. No model writes anything. |
+| `solved` | Every stream question joins the store as the seed examples did, with its evidence and gold query, whatever the answer was. Not a policy a product could have: the ceiling for a store of examples. |
 
 `raw` is the bar for the other two: if distilled rules do not beat keeping the interactions as they are, the
 distilling adds nothing. `--approve-wrong P` makes the simulated user careless: a wrong answer that ran is approved
@@ -290,7 +292,8 @@ policy meets the same noise. Under `raw` an approved wrong query is stored as an
 `verified` it can promote the drafts it cited.
 
 `python -m app.policy_grid --db DB [--db DB ...] --out DIR --approve-wrong 0 0.3 --workers 3` runs the whole grid, one
-`app.learn` run per database, policy and approval rate (`frozen` once per database). It skips every run whose file in
+`app.learn` run per database, policy and approval rate (`frozen` and `solved` once per database; `--policies` picks
+some). It skips every run whose file in
 `DIR` is already finished without a failed model call, so the same command given again after a crash or a lost
 connection pays only for the runs that are missing. A cut-off file is moved to `DIR/earlier/` and that run starts over.
 

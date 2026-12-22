@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from app import bird, feedback, learn
-from app.llm import ProposedRule
+from app import bird, evaluate, feedback, fewshot, learn
+from app.llm import Draft, ProposedRule
 from app.memory import Store
 from app.pipeline import Result
 from tests.test_evaluate import GOLD, WRONG, world  # noqa: F401  (world is a fixture)
@@ -141,3 +141,48 @@ def test_start_shots_seeds_the_store_with_the_seed_split_examples(world, tmp_pat
 def test_approve_wrong_must_be_a_share(world):
     with pytest.raises(SystemExit):
         learn.main(["--db", "shop", "--approve-wrong", "1.5", "--yes"], llm=Model(), learner=User())
+
+
+class Copier(Model):
+    """Writes the revenue query right only when an example shown already holds the right query."""
+
+    def generate(self, question, schema_text, items):
+        self.seen.append(question)
+        shown = any(i.kind == "example" and i.sql == GOLD["total revenue"] for i in items)
+        sql = GOLD["number of sales"] if "total revenue" not in question else GOLD["total revenue"] if shown else WRONG
+        return Draft(sql=sql, items_used=[i.id for i in items], assumptions="")
+
+
+def test_sql_policy_keeps_the_right_query_for_a_wrong_answer_and_calls_no_model(world, tmp_path):
+    data, user = _run(tmp_path, "--policy", "sql", llm=Copier())
+    assert user.corrected == [] and user.distilled == 0  # the user hands over the query; nobody writes prose
+    assert [e for e in data["events"] if not e["correct"]]
+    assert all(len(e["added"]) <= 1 for e in data["events"]) and data["summary"]["rules_added"] >= 2
+    items = data["checkpoints"][-1]["items"]  # drafts, some promoted since by good answers that cited them
+    assert items["draft"] + items["reviewed"] == data["summary"]["rules_added"]
+    assert data["checkpoints"][-1]["ex"] == 1.0 > data["checkpoints"][0]["ex"]
+
+
+def test_sql_policy_with_a_careless_user_keeps_the_wrong_query_instead(world, tmp_path):
+    data, _ = _run(tmp_path, "--policy", "sql", "--approve-wrong", "1", llm=Copier())
+    wrong = [e for e in data["events"] if not e["correct"]]
+    assert wrong and data["summary"]["false_approvals"] == len(wrong)
+    assert data["checkpoints"][-1]["ex"] == data["checkpoints"][0]["ex"] < 1.0  # no right query ever reached the store
+
+
+def test_solved_policy_adds_every_stream_question_as_a_seed_style_example(world, tmp_path):
+    data, user = _run(tmp_path, "--policy", "solved", "--approve-wrong", "1", llm=Copier())
+    assert user.corrected == [] and user.distilled == 0
+    assert [e["added"] for e in data["events"]] == [[f"shot:{i}"] for i in data["run"]["stream_ids"]]
+    assert data["checkpoints"][-1]["items"] == {"draft": 0, "reviewed": len(data["events"]), "certified": 0}
+    assert data["summary"]["false_approvals"] == 0  # there is no verdict to get wrong
+    assert data["checkpoints"][-1]["ex"] == 1.0 > data["checkpoints"][0]["ex"]
+
+
+def test_a_solved_example_looks_like_a_seed_example(world):
+    q = evaluate.eval_questions("shop")[0]
+    item = fewshot.shot(q)
+    assert (item.id, item.kind, item.title, item.sql) == (f"shot:{q.question_id}", "example", q.question, q.sql)
+    assert item.body == f"Hint: {q.evidence}"
+    assert fewshot.load_shots("shop")[0] == fewshot.shot(sorted(bird.split(bird.load_questions("shop"))[0],
+                                                               key=lambda s: s.question_id)[0])

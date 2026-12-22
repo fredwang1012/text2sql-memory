@@ -2,9 +2,10 @@
 
     python -m app.policy_grid --db formula_1 --db thrombosis_prediction --out results-policies --approve-wrong 0 0.3
 
-frozen runs once per database, since it takes no feedback; raw, rules and verified run at every rate. Each run writes
-OUT/<db>-<policy>-n<rate>.json and a .log beside it. A run whose file is already finished, with no failed model call,
-is skipped, so the same command can be given again after a crash, a sleeping laptop or a lost connection and only the
+frozen and solved run once per database, since they take no verdict; the other policies run at every rate. Each run
+writes
+OUT/<db>-<policy>-n<rate>.json and a .log beside it. A run whose file is already finished, with no failed model
+call, is skipped, so the same command can be given again after a crash, a sleeping laptop or a lost connection and only the
 missing runs are paid for. A file that was cut off, or that finished with failed calls, is moved to OUT/earlier/ and
 the run starts again from its first question (a run cannot continue from the middle: its store lives in a temporary
 folder). app.learn writes its file after every question, so a cut-off file still shows how far it got.
@@ -30,11 +31,16 @@ class Run:
     path: Path
 
 
-def grid(dbs: list[str], rates: list[float], out: Path) -> list[Run]:
-    """Per database: frozen once, then every other policy at every rate, lowest rate first."""
+NO_VERDICT = ("frozen", "solved")  # policies a careless user cannot change
+
+
+def grid(dbs: list[str], rates: list[float], out: Path, policies: list[str] | None = None) -> list[Run]:
+    """Per database: the policies without a verdict once, then every other policy at every rate, lowest rate first."""
+    chosen = [p for p in POLICIES if p in (policies or POLICIES)]
     runs = []
     for db in dbs:
-        settings = [("frozen", 0.0)] + [(p, r) for r in sorted(set(rates)) for p in POLICIES if p != "frozen"]
+        settings = ([(p, 0.0) for p in chosen if p in NO_VERDICT]
+                    + [(p, r) for r in sorted(set(rates)) for p in chosen if p not in NO_VERDICT])
         runs += [Run(db, p, r, Path(out) / f"{db}-{p}-n{round(r * 100):02d}.json") for p, r in settings]
     return runs
 
@@ -80,7 +86,8 @@ def main(argv: list[str] | None = None, command: list[str] | None = None) -> int
     p.add_argument("--db", action="append", required=True, help="a database; give the option once per database")
     p.add_argument("--out", type=Path, required=True, help="folder for the result files and logs")
     p.add_argument("--approve-wrong", type=float, nargs="+", default=[0.0], metavar="P",
-                   help="approval rates of the careless user to run raw, rules and verified at")
+                   help="approval rates of the careless user, for the policies that take a verdict")
+    p.add_argument("--policies", nargs="+", choices=POLICIES, default=list(POLICIES), help="default: all of them")
     p.add_argument("--start", choices=["seeded", "shots", "empty"], default="shots")
     p.add_argument("--checkpoint-every", type=int, default=1000,
                    help="stream questions between test runs; the default tests only at the start and the end")
@@ -91,7 +98,7 @@ def main(argv: list[str] | None = None, command: list[str] | None = None) -> int
         p.error("--approve-wrong must be between 0 and 1")
     command = command or [sys.executable, "-m", "app.learn"]
     args.out.mkdir(parents=True, exist_ok=True)
-    runs = grid(args.db, args.approve_wrong, args.out)
+    runs = grid(args.db, args.approve_wrong, args.out, args.policies)
     todo = [r for r in runs if not _clean(r.path)]
     lock = threading.Lock()
     done = len(runs) - len(todo)
