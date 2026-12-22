@@ -111,7 +111,7 @@ def checkpoint(after: int, test: list[bird.Question], db_id: str, llm, store: St
     out = run_mode("memory", test, db_id, llm, store, db_file)
     return {"after": after, "ex": out["summary"]["ex"], "call_failed": out["summary"]["n_call_failed"],
             "items": store_counts(store, db_id),
-            "questions": [{"question_id": r["question_id"], "correct": r["correct"], "call_failed": r["call_failed"]}
+            "questions": [{k: r[k] for k in ("question_id", "correct", "call_failed", "sql", "items_shown", "items_used")}
                           for r in out["questions"]]}
 
 
@@ -126,7 +126,8 @@ def step(q: bird.Question, db_id: str, llm, learner, store: Store, db_file: Path
     except Exception as e:  # rate limit, overload, timeout: lose one question, not the run
         res, failed = Result(error=f"{type(e).__name__}: {e}"), True
     correct, pred, gold = score(res, q, db_file)
-    event = {"question_id": q.question_id, "correct": correct, "error": res.error, "items_used": res.items_used,
+    event = {"question_id": q.question_id, "correct": correct, "error": res.error, "sql": res.sql,
+             "items_shown": [i.id for i in res.shown], "items_used": res.items_used,
              "added": [], "rejected": [], "promoted": [], "correction": None, "revealed_sql": False,
              "false_approval": False, "feedback_error": None, "call_failed": failed}
     if failed or policy == "frozen":  # no answer to judge, or a store that takes no feedback
@@ -180,6 +181,23 @@ def _fixes(q: bird.Question, db_id: str, llm, store: Store, db_file: Path) -> bo
         return False
 
 
+def usage_totals(*backends) -> dict | None:
+    """Calls and tokens over the backends' usage logs, each backend once; None when none of them keeps a log."""
+    logs = [log for b in {id(b): b for b in backends}.values() if (log := getattr(b, "usage_log", None)) is not None]
+    if not logs:
+        return None
+    calls = [c for log in logs for c in log]
+    return {"calls": len(calls), "prompt_tokens": sum(c.get("prompt_tokens") or 0 for c in calls),
+            "completion_tokens": sum(c.get("completion_tokens") or 0 for c in calls)}
+
+
+def learned_items(store: Store, db_id: str, initial: set[str]) -> list[dict]:
+    """Everything in the store that the run put there: every item but those it started with (ids in initial)."""
+    return [{"id": i.id, "kind": i.kind, "title": i.title, "terms": i.terms, "body": i.body, "sql": i.sql,
+             "status": i.status, "provenance": i.provenance}
+            for i in store.list(db_id) if i.id not in initial]
+
+
 def run_loop(stream: list[bird.Question], test: list[bird.Question], db_id: str, llm, store: Store,
              learner=None, db_file: Path | None = None, every: int = 10, progress=None, policy: str = "rules",
              approve_wrong: float = 0.0) -> dict:
@@ -187,9 +205,13 @@ def run_loop(stream: list[bird.Question], test: list[bird.Question], db_id: str,
     learner = learner or llm
     db_file = db_file or bird.db_path(db_id)
     schema = schema_text(db_file)
-    state: dict = {"events": [], "checkpoints": [], "baseline_schema": None}
+    state: dict = {"events": [], "checkpoints": [], "baseline_schema": None, "usage": None, "learned_items": []}
+
+    initial = {i.id for i in store.list(db_id)}
 
     def emit():
+        state["usage"] = usage_totals(llm, learner)
+        state["learned_items"] = learned_items(store, db_id, initial)
         if progress:
             progress(state)
 
@@ -222,6 +244,7 @@ def summarize(state: dict) -> dict:
         "rules_added": sum(len(e["added"]) for e in events),
         "rejected": sum(len(e.get("rejected", [])) for e in events),
         "false_approvals": sum(bool(e.get("false_approval")) for e in events),
+        "usage": state.get("usage"),
         "promoted": sum(len(e["promoted"]) for e in events),
         "feedback_errors": sum(e["feedback_error"] is not None for e in events),
     }
@@ -259,6 +282,10 @@ def format_report(state: dict) -> str:
         lines.append(f"Model calls that failed (left out of EX and the paired test, not learned from): {failed}")
     if s["feedback_errors"]:
         lines.append(f"Feedback steps that failed (the question still counts): {s['feedback_errors']}")
+    if s.get("usage"):
+        u = s["usage"]
+        lines.append(f"Model calls: {u['calls']}, with {u['prompt_tokens']:,} prompt and {u['completion_tokens']:,} "
+                     "completion tokens (answers, repairs, corrections and distilling together)")
     return "\n".join(lines)
 
 

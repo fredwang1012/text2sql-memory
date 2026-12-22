@@ -300,6 +300,10 @@ with probability `P` instead of corrected. Which questions are approved depends 
 policy meets the same noise. Under `raw` an approved wrong query is stored as an example; under `rules` and
 `verified` it can promote the drafts it cited.
 
+The `--json` file of a run holds, for every stream and held-out question, the query written and the items shown and
+cited, the items the run added to the store as they stood at the end (`learned_items`), and the calls and tokens of
+the whole run (`summary.usage`).
+
 `python -m app.policy_grid --db DB [--db DB ...] --out DIR --approve-wrong 0 0.3 --workers 3` runs the whole grid, one
 `app.learn` run per database, policy and approval rate (`frozen` and `solved` once per database; `--policies` picks
 some). It skips every run whose file in

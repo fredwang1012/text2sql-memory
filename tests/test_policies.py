@@ -186,3 +186,62 @@ def test_a_solved_example_looks_like_a_seed_example(world):
     assert item.body == f"Hint: {q.evidence}"
     assert fewshot.load_shots("shop")[0] == fewshot.shot(sorted(bird.split(bird.load_questions("shop"))[0],
                                                                key=lambda s: s.question_id)[0])
+
+
+class Metered(Model):
+    """A model that reports token counts the way the real backends do."""
+
+    def __init__(self):
+        super().__init__()
+        self.usage_log = []
+
+    def generate(self, question, schema_text, items):
+        self.usage_log.append({"prompt_tokens": 100, "completion_tokens": 7})
+        return super().generate(question, schema_text, items)
+
+
+def test_the_result_file_says_what_every_held_out_question_was_shown(world, tmp_path):
+    data, _ = _run(tmp_path, "--policy", "raw", user=User(TELLING))
+    first, last = data["checkpoints"][0]["questions"], data["checkpoints"][-1]["questions"]
+    assert all(q["items_shown"] == [] and q["sql"] for q in first)  # the store was empty
+    learned = {i for e in data["events"] for i in e["added"]}
+    assert any(set(q["items_shown"]) & learned for q in last)
+    assert all(set(q["items_used"]) <= set(q["items_shown"]) for q in last)
+
+
+def test_the_result_file_says_what_every_stream_question_was_shown_and_answered(world, tmp_path):
+    data, _ = _run(tmp_path, "--policy", "raw", user=User(TELLING))
+    assert all(isinstance(e["items_shown"], list) and e["sql"] for e in data["events"])
+    assert any(e["items_shown"] for e in data["events"][1:])
+
+
+def test_the_result_file_holds_the_items_the_run_learned(world, tmp_path):
+    data, _ = _run(tmp_path, "--start", "shots", "--policy", "raw", user=User(TELLING))
+    items = {i["id"]: i for i in data["learned_items"]}
+    assert set(items) == {i for e in data["events"] for i in e["added"]}  # the seed examples are not repeated here
+    note = next(i for i in items.values() if i["kind"] == "convention")
+    assert TELLING in note["body"] and note["title"].startswith("What is the")
+    assert note["status"] in ("draft", "reviewed")  # as it stood at the end: good answers citing it promote it
+    assert {"id", "kind", "title", "terms", "body", "sql", "status", "provenance"} <= set(note)
+
+
+def test_the_result_file_counts_every_model_call_and_its_tokens(world, tmp_path):
+    llm = Metered()
+    data, _ = _run(tmp_path, "--policy", "frozen", llm=llm)
+    usage = data["summary"]["usage"]
+    assert usage == {"calls": len(llm.usage_log), "prompt_tokens": 100 * len(llm.usage_log),
+                     "completion_tokens": 7 * len(llm.usage_log)}
+    assert usage["calls"] == len(data["events"]) + 3 * len(data["run"]["test_ids"])  # stream, baseline, 2 checkpoints
+
+
+def test_a_model_and_a_separate_user_are_both_counted_and_a_shared_one_only_once(world, tmp_path):
+    llm, user = Metered(), User(TELLING)
+    user.usage_log = [{"prompt_tokens": 50, "completion_tokens": 5}]
+    data, _ = _run(tmp_path, "--policy", "raw", llm=llm, user=user)
+    assert data["summary"]["usage"]["prompt_tokens"] == 100 * len(llm.usage_log) + 50
+    assert learn.usage_totals(llm, llm) == learn.usage_totals(llm)
+
+
+def test_usage_is_left_out_when_the_backend_reports_none(world, tmp_path):
+    data, _ = _run(tmp_path, "--policy", "frozen")
+    assert data["summary"]["usage"] is None
