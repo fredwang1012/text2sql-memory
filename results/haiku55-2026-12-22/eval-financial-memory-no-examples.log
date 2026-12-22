@@ -1,0 +1,18 @@
+76 questions x 1 modes (memory) = 76 to 152 LLM calls (one call each, a second when the SQL fails to run).
+Model: claude-haiku-5-5 via anthropic, effort: medium
+Memory store for this run: seeded from knowledge\financial.yaml (31 items, without example). The real store is not modified.
+Running memory...
+
+mode        n      EX  errors  rules/q  coverage  warned  failed
+memory     76   56.6%    0.0%     3.24     96.5%       3       0
+
+EX by difficulty     memory
+challenging           28.6%
+moderate              40.7%
+simple                71.4%
+
+Gold queries that failed to run (counted as wrong): 0 per mode.
+coverage: share of the gold query's columns (keys left out) named in the items shown. warned: queries that ran but returned no rows, an all-NULL column or mostly duplicate rows.
+tokens: 259874 prompt (largest prompt 3696), 49455 completion over the questions above, first call plus any repair.
+
+Wrote results-financial-haiku55-noexamples.json
