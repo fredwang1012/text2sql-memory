@@ -15,7 +15,7 @@ once before the stream and once after it. Every store starts from the seed-split
 | Runs | 21: per database `frozen`, then `raw`, `rules` and `verified` with a careful user and with one who approves 30% of the wrong answers |
 | Questions | 179 stream, 189 held out |
 | Failed model calls | 0 in all 21 runs. The simulated user's correction gave away SQL twice (`formula_1`); those two corrections were not used |
-| Cost | About $5, estimated from roughly 7,700 model calls. These files carry no token counts |
+| Cost | About $4, estimated from roughly 6,200 model calls (repairs not counted) at the $0.00065 a call of the earlier runs. These files carry no token counts |
 
 The first attempt was cut off after the three `frozen` runs; the other 18 ran 13 hours later with
 `python -m app.policy_grid`. `grid.log` is that second batch.
