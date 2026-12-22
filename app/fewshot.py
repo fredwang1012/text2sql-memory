@@ -9,13 +9,16 @@ from pathlib import Path
 
 from app import bird
 from app.config import settings
-from app.docs import Docs, load_chunks
+from app.docs import AllDocs, Docs, load_chunks
 from app.memory import Item
 from app.retrieve import DEFAULT_K
 
 FEWSHOT = "fewshot"
 DOCS_SHOTS = "docs+shots"
-CORPUS_MODES = ("docs", FEWSHOT, DOCS_SHOTS)  # modes that search a fixed set of items built from files
+ALL_DOCS = "alldocs"
+CORPUS_MODES = ("docs", ALL_DOCS, FEWSHOT, DOCS_SHOTS)  # modes whose items come from a fixed set built from files
+CHUNK_MODES = ("docs", ALL_DOCS, DOCS_SHOTS)  # those that need the data-dictionary files
+SHOT_MODES = (FEWSHOT, DOCS_SHOTS)  # those that need seed-split questions
 
 
 def load_shots(db_id: str, bird_dir: Path | None = None) -> list[Item]:
@@ -43,9 +46,12 @@ class DocsWithShots(Docs):
 
 
 def build_corpus(mode: str, chunks: list[Item], shots: list[Item], embedder=None) -> Docs:
-    """The index a corpus mode searches: doc chunks (docs), seed examples (fewshot) or both (docs+shots)."""
+    """The items a corpus mode draws on: doc chunks searched (docs) or all shown (alldocs), seed examples (fewshot)
+    or chunks and examples together (docs+shots)."""
     if mode == "docs":
         return Docs(chunks, embedder)
+    if mode == ALL_DOCS:
+        return AllDocs(chunks)  # nothing is searched, so nothing is embedded
     if mode == FEWSHOT:
         return Docs(shots, embedder)
     if mode == DOCS_SHOTS:
@@ -56,6 +62,6 @@ def build_corpus(mode: str, chunks: list[Item], shots: list[Item], embedder=None
 def load_corpus(mode: str, db_id: str, embedder=None, bird_dir: Path | None = None) -> Docs:
     """build_corpus from the BIRD files, reading only what the mode uses."""
     bird_dir = bird_dir or settings.bird_dir
-    chunks = load_chunks(db_id, bird_dir) if mode in ("docs", DOCS_SHOTS) else []
-    shots = load_shots(db_id, bird_dir) if mode in (FEWSHOT, DOCS_SHOTS) else []
+    chunks = load_chunks(db_id, bird_dir) if mode in CHUNK_MODES else []
+    shots = load_shots(db_id, bird_dir) if mode in SHOT_MODES else []
     return build_corpus(mode, chunks, shots, embedder)

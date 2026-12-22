@@ -8,8 +8,8 @@ dictionary.
 
 **Status:** Tier 1 (retrieval) and Tier 2 (learning from corrections) are built and tested with a fake model. The only
 run against a real model is a pilot from 10 November 2026 on a small local model
-([results/pilot-2026-11-10](results/pilot-2026-11-10/README.md)). It is preliminary: it predates the two baselines
-that use the seed split, so no result is claimed yet.
+([results/pilot-2026-11-10](results/pilot-2026-11-10/README.md)). It is preliminary: it predates the baselines that
+use the seed split, so no result is claimed yet.
 
 ## Why
 
@@ -36,7 +36,7 @@ py -3.12 -m uv run python -m app.cli ask "How many clients are in the Prague reg
 py -3.12 -m uv run python -m app.evaluate    # the comparison, see below
 ```
 
-`ask` takes `--mode schema`, `docs`, `fewshot`, `docs+shots` or `memory` (the default) and prints the SQL, the rules it
+`ask` takes `--mode schema`, `docs`, `alldocs`, `fewshot`, `docs+shots` or `memory` (the default) and prints the SQL, the rules it
 used, any warnings about the result and the first rows.
 `python -m app.cli items` lists what is stored. Settings come from the environment or `.env`: `LLM_PROVIDER` (see
 below), `LLM_MODEL` (default `claude-opus-5-5`), `LLM_EFFORT` (default `medium`, Anthropic only), `EMBED` (`auto` or
@@ -139,19 +139,20 @@ This runs every eval-split question in three modes with the evidence hidden:
 
 `memory` beating `schema` could just mean "more text helps"; `memory` beating `docs` means the items help beyond the
 data dictionary they were partly written from. But `docs` never sees the seed split, and the knowledge was written
-from it. Two more baselines close that gap. They run only when named in `--modes`:
+from it. Three more baselines close that gap and one other. They run only when named in `--modes`:
 
 | Mode | What the model gets besides the schema |
 | --- | --- |
+| `alldocs` | The whole data dictionary, every column's chunk, with no retrieval. BIRD dev dictionaries have 11 to 199 columns, so they fit in a prompt. It rules out "memory only wins because `docs` retrieved the wrong chunks". |
 | `fewshot` | Dynamic few-shot: the 8 seed-split questions closest to the one asked, each with its evidence and gold SQL, found by the same hybrid search. No curation, no item types, no term matching. |
 | `docs+shots` | The data-dictionary chunks and those seed examples in one index, 8 items in all. Like `memory`, it always keeps at least one example. |
 
-These are the controls that matter most. They read exactly what the knowledge was allowed to read from the seed
-split, used raw. If `memory` does not beat them, its gain over `docs` comes from having seen the seed split, not from
+The last two are the controls that matter most. They read exactly what the knowledge was allowed to read from the
+seed split, used raw. If `memory` does not beat them, its gain over `docs` comes from having seen the seed split, not from
 typing or curating what it saw. Eval-split questions never reach them; a test checks it.
 
 ```bash
-py -3.12 -m uv run python -m app.evaluate --modes schema docs fewshot docs+shots memory --json results.json
+py -3.12 -m uv run python -m app.evaluate --modes schema docs alldocs fewshot docs+shots memory --json results.json
 ```
 
 It executes the gold and predicted SQL and reports execution accuracy overall and by BIRD difficulty, the error rate,

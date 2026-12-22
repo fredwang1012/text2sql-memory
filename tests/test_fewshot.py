@@ -161,3 +161,32 @@ def test_fewshot_mode_without_seed_questions_stops_early(shop, monkeypatch, caps
     monkeypatch.setattr(bird, "split", lambda questions, *a, **k: ([], questions))
     assert evaluate.main(["--db", "shop", "--yes", "--modes", "fewshot"], llm=EchoLLM()) == 1
     assert "seed" in capsys.readouterr().err
+
+
+def test_alldocs_shows_the_whole_data_dictionary_whatever_the_question(bird_dir):
+    folder = bird.db_path("shop", bird_dir).parent / "database_description"
+    folder.mkdir(parents=True)
+    (folder / "sale.csv").write_text(
+        "original_column_name,column_name,column_description,data_format,value_description\n"
+        "id,,sale id,integer,\namount,,amount of the sale,real,\nday,,day of the sale,date,\n", encoding="utf-8")
+    corpus = load_corpus("alldocs", "shop", bird_dir=bird_dir)
+    everything = ["doc:sale.id", "doc:sale.amount", "doc:sale.day"]
+    assert [i.id for i in corpus.retrieve("a question that names no column", k=1)] == everything
+    assert [i.id for i in corpus.retrieve("amount")] == everything  # file order, not ranked
+
+
+def test_alldocs_is_compared_with_schema_and_memory_and_needs_the_description_files(shop, monkeypatch, tmp_path, capsys):
+    import shutil
+
+    monkeypatch.setattr(evaluate, "knowledge_path", lambda db_id: shop)
+    out = tmp_path / "r.json"
+    assert evaluate.main(["--db", "shop", "--yes", "--modes", "schema", "alldocs", "memory", "--json", str(out)],
+                         llm=EchoLLM()) == 0
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert set(data["comparisons"]) == {"memory vs schema", "alldocs vs schema", "memory vs alldocs"}
+    assert all(r["items_shown"] == ["doc:sale.amount"] for r in data["results"]["alldocs"]["questions"])
+    assert data["run"]["docs_chunks"] == 1
+    shutil.rmtree(bird.db_path("shop").parent / "database_description")
+    capsys.readouterr()
+    assert evaluate.main(["--db", "shop", "--yes", "--modes", "alldocs"], llm=EchoLLM()) == 1
+    assert "database_description" in capsys.readouterr().err

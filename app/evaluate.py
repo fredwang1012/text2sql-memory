@@ -2,10 +2,11 @@
 
 Modes: schema (schema only), docs (schema plus the closest data-dictionary chunks: the flat-RAG baseline), memory
 (schema plus retrieved rules) and, with --oracle, the BIRD evidence handed to the model as a single rule. The oracle row
-is an upper-bound reference, not a fair system: it reads eval evidence. Two more baselines run only when named in
---modes: fewshot (schema plus the closest seed-split questions with their evidence and SQL) and docs+shots (doc chunks
-and those examples searched together). They use the seed split raw, where memory uses it curated. Each pair of fair
-modes is compared with an exact McNemar test and a bootstrap interval on the EX gap.
+is an upper-bound reference, not a fair system: it reads eval evidence. Three more baselines run only when named in
+--modes: alldocs (schema plus the whole data dictionary, no retrieval), fewshot (schema plus the closest seed-split
+questions with their evidence and SQL) and docs+shots (doc chunks and those examples searched together). The last two
+use the seed split raw, where memory uses it curated. Each pair of fair modes is compared with an exact McNemar test
+and a bootstrap interval on the EX gap.
 """
 import argparse
 import hashlib
@@ -24,7 +25,8 @@ from app.docs import Docs, load_chunks
 from app.embedder import get_embedder
 from app.execute import Result as ExecResult
 from app.execute import run, same_result
-from app.fewshot import CORPUS_MODES, DOCS_SHOTS, FEWSHOT, build_corpus, load_shots
+from app.fewshot import (ALL_DOCS, CHUNK_MODES, CORPUS_MODES, DOCS_SHOTS, FEWSHOT, SHOT_MODES, build_corpus,
+                         load_shots)
 from app.llm import LLM, Draft, LLMTransient, LLMUnavailable, effective_num_ctx, make_llm, unavailable_hint
 from app.memory import KINDS, Item, Store
 from app.pipeline import MODES, Result, answer
@@ -36,10 +38,11 @@ from app.stats import compare
 from app.textindex import Index
 
 ORACLE = "oracle"
-DEFAULT_MODES = ("schema", "docs", "memory")  # fewshot and docs+shots run only when asked for
+DEFAULT_MODES = ("schema", "docs", "memory")  # alldocs, fewshot and docs+shots run only when asked for
 # (A, B) pairs reported when both ran: does A beat B on the same questions
-COMPARISONS = (("memory", "schema"), ("docs", "schema"), (FEWSHOT, "schema"), (DOCS_SHOTS, "schema"),
-               ("memory", "docs"), ("memory", FEWSHOT), ("memory", DOCS_SHOTS))
+COMPARISONS = (("memory", "schema"), ("docs", "schema"), (ALL_DOCS, "schema"), (FEWSHOT, "schema"),
+               (DOCS_SHOTS, "schema"), ("memory", "docs"), ("memory", ALL_DOCS), ("memory", FEWSHOT),
+               ("memory", DOCS_SHOTS))
 MAX_ROWS = 10**7  # effectively uncapped when scoring: a capped gold and prediction would compare different row subsets
 MAX_FAILURES = 5  # consecutive per-question failures before the run is abandoned
 NEAR_CTX = 0.95  # a prompt using this share of the context window may have been cut by the server
@@ -384,13 +387,13 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         return 1
     modes = list(dict.fromkeys(args.modes)) + ([ORACLE] if args.oracle else [])
     exclude = tuple(dict.fromkeys(args.exclude_kinds))
-    need_chunks = [m for m in modes if m in ("docs", DOCS_SHOTS)]
+    need_chunks = [m for m in modes if m in CHUNK_MODES]
     chunks = load_chunks(args.db) if need_chunks else []
     if need_chunks and not chunks:
         print(f"No data-dictionary files for {args.db} (database_description/*.csv), so {need_chunks[0]} mode cannot "
               f"run. Rerun scripts/get_bird.py or leave {' and '.join(need_chunks)} out of --modes.", file=sys.stderr)
         return 1
-    need_shots = [m for m in modes if m in (FEWSHOT, DOCS_SHOTS)]
+    need_shots = [m for m in modes if m in SHOT_MODES]
     shots = load_shots(args.db) if need_shots else []
     if need_shots and not shots:
         print(f"No seed-split questions for {args.db}, so {need_shots[0]} mode has no examples to show. "
