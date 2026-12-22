@@ -53,7 +53,7 @@ moderate 39.0 / 45.5 / 48.0 / 51.1 (323), challenging 35.2 / 46.7 / 48.6 / 48.6 
   not significant on 1,054 questions.
 - **The two are not the same questions.** The oracle and `fewshot` disagree on 193 questions (108 against 85), so
   each knows things the other does not. On four databases the seed examples beat the oracle outright.
-- **Headroom differs by database.** `thrombosis_prediction`, `formula_1` and `codebase_community` leave 6 to 10
+- **Headroom differs by database.** `thrombosis_prediction`, `formula_1` and `codebase_community` leave 6 to 9
   points between the best fair baseline and the oracle. `financial`, `toxicology`, `debit_card_specializing` and
   `european_football_2` leave none.
 
