@@ -87,7 +87,7 @@ Each policy's end against the mean of the 11, with a bootstrap over questions:
   with an interval that just clears zero, and the gain is of the same sign in all three databases. Adding every
   stream question with its evidence, as if the seed split were twice as large (`solved`), gains 1.7, which cannot
   be told from zero or from `sql`. The seed examples already took most of what examples can give: on these three
-  databases `fewshot` was 8 to 15 points above `schema` in the headroom run, and the next 56 to 63 solved questions
+  databases `fewshot` was 6 to 15 points above `schema` in the headroom run, and the next 56 to 63 solved questions
   add 2 to 4.
 - **Careless approvals erased that small gain.** With 30% of the wrong answers approved, so that their wrong
   queries are stored as examples and their right ones never arrive, `sql` ends at +0.6. The two intervals overlap,
