@@ -283,6 +283,11 @@ with probability `P` instead of corrected. Which questions are approved depends 
 policy meets the same noise. Under `raw` an approved wrong query is stored as an example; under `rules` and
 `verified` it can promote the drafts it cited.
 
+`python -m app.policy_grid --db DB [--db DB ...] --out DIR --approve-wrong 0 0.3 --workers 3` runs the whole grid, one
+`app.learn` run per database, policy and approval rate (`frozen` once per database). It skips every run whose file in
+`DIR` is already finished without a failed model call, so the same command given again after a crash or a lost
+connection pays only for the runs that are missing. A cut-off file is moved to `DIR/earlier/` and that run starts over.
+
 `python -m app.policy_report FILE [FILE ...]` reads the `--json` files of several runs, pools them over databases by
 policy and approval rate, and compares each policy's last checkpoint with its own start, with `frozen` and with `raw`
 on the same held-out questions. A full run on
