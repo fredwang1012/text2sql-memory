@@ -263,7 +263,25 @@ shows it, the store's size by status, accuracy on the stream as it arrived, a sc
 questions, and a paired test of the last checkpoint against the first.
 
 `--start empty` begins with no rules, which shows how much the loop recovers on its own; the default begins from
-`knowledge/<db>.yaml`. Other options: `--stream-fraction`, `--limit N`, `--json FILE`, `--yes`. A full run on
+`knowledge/<db>.yaml`. `--start shots` begins from the seed-split questions as examples, so it works for every
+database and starts where the `fewshot` baseline stands. Other options: `--stream-fraction`, `--limit N`,
+`--json FILE`, `--yes`.
+
+**Write policies.** `--policy` sets what is stored after each stream question, so the same stream can be replayed
+under each:
+
+| Policy | What is written |
+| --- | --- |
+| `frozen` | Nothing, and no feedback is asked for. Its first and last checkpoints differ only by the model's own run-to-run variation: the noise floor for the others. |
+| `raw` | The interaction as it happened: a confirmed answer as an example, a correction in the user's own words as a note on that question. No model distills anything. |
+| `rules` | The correction distilled into up to 3 draft rules, usable at once. The default, and what the pilot ran. |
+| `verified` | As `rules`, but the question is asked again with the new rules in the store, and they are kept only if the answer is now right. One more model call per correction. |
+
+`raw` is the bar for the other two: if distilled rules do not beat keeping the interactions as they are, the
+distilling adds nothing. `--approve-wrong P` makes the simulated user careless: a wrong answer that ran is approved
+with probability `P` instead of corrected. Which questions are approved depends only on the question id, so every
+policy meets the same noise. Under `raw` an approved wrong query is stored as an example; under `rules` and
+`verified` it can promote the drafts it cited. A full run on
 `financial` is roughly 270 to 600 model calls; the exact range is printed before you confirm.
 
 ## Tests

@@ -6,6 +6,17 @@ the gold query but must explain the mistake in business terms without revealing 
 into draft rules exactly as a real user's would be (app.feedback). A right answer confirms the rules it cited.
 Every --checkpoint-every stream questions, the test half is answered with the store as it stands. The test half never
 feeds the store, so its accuracy over checkpoints is the learning curve. The evidence of every question stays hidden.
+
+--policy sets what is written after each stream question:
+  frozen    nothing. No feedback is asked for. Its first and last checkpoints differ only by the model's own
+            run-to-run variation, which is the noise floor for the other policies.
+  raw       the interaction as it happened: a confirmed answer as an example, a correction in the user's own words
+            as a note on that question. No model distills anything.
+  rules     the correction distilled into up to 3 draft rules, usable at once (the default).
+  verified  as rules, but the question is asked again with the new rules in the store, and they are kept only if
+            the answer is now right.
+--approve-wrong P makes the simulated user careless: a wrong answer that ran is approved with probability P instead
+of corrected. The same questions are approved under every policy, so policies can be compared on the same noise.
 """
 import argparse
 import json
@@ -13,6 +24,7 @@ import re
 import sys
 import tempfile
 from collections import Counter
+from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,6 +34,7 @@ from app.embedder import get_embedder
 from app.evaluate import (MAX_FAILURES, TooManyFailures, _git_commit, _positive, eval_questions, open_eval_store,
                           run_mode, score)
 from app.execute import Result as ExecResult
+from app.fewshot import load_shots
 from app.llm import LLMUnavailable, effective_num_ctx, make_llm, unavailable_hint
 from app.memory import Store
 from app.pipeline import Result, answer
@@ -29,6 +42,8 @@ from app.schema import schema_text
 from app.stats import compare
 
 STREAM_SEED = 29  # differs from the seed/eval split's seed, so the two cuts are independent
+NOISE_SEED = 31  # which stream questions a careless user approves; independent of both cuts
+POLICIES = ("frozen", "raw", "rules", "verified")
 PREVIEW_ROWS = 5
 
 # SQL in a simulated correction would hand the answer to the store; such corrections are recorded but not learned from.
@@ -49,6 +64,12 @@ def split_stream(questions: list[bird.Question], fraction: float = 0.5,
     stream = [q for q in questions if bird._bucket(q.question_id, seed) < fraction]
     test = [q for q in questions if bird._bucket(q.question_id, seed) >= fraction]
     return stream, test
+
+
+def carelessly_approved(question_id: int, rate: float) -> bool:
+    """Whether a careless user would approve this question's answer even if it is wrong. Decided by a hash of the
+    question id, so it does not depend on the policy, the order of the stream or the answer."""
+    return rate > 0 and bird._bucket(question_id, NOISE_SEED) < rate
 
 
 def reveals_sql(text: str, gold_sql: str) -> bool:
@@ -90,8 +111,9 @@ def checkpoint(after: int, test: list[bird.Question], db_id: str, llm, store: St
                           for r in out["questions"]]}
 
 
-def step(q: bird.Question, db_id: str, llm, learner, store: Store, db_file: Path, schema: str) -> dict:
-    """Answer one stream question, then learn from the outcome. Returns what happened."""
+def step(q: bird.Question, db_id: str, llm, learner, store: Store, db_file: Path, schema: str,
+         policy: str = "rules", approve_wrong: float = 0.0) -> dict:
+    """Answer one stream question, then write to the store what the policy allows. Returns what happened."""
     failed = False
     try:
         res = answer(q.question, db_id, "memory", llm=llm, store=store, db_file=db_file)
@@ -101,22 +123,35 @@ def step(q: bird.Question, db_id: str, llm, learner, store: Store, db_file: Path
         res, failed = Result(error=f"{type(e).__name__}: {e}"), True
     correct, pred, gold = score(res, q, db_file)
     event = {"question_id": q.question_id, "correct": correct, "error": res.error, "items_used": res.items_used,
-             "added": [], "promoted": [], "correction": None, "revealed_sql": False, "feedback_error": None,
-             "call_failed": failed}
-    if failed:  # the model never answered, so there is nothing to confirm or correct
+             "added": [], "rejected": [], "promoted": [], "correction": None, "revealed_sql": False,
+             "false_approval": False, "feedback_error": None, "call_failed": failed}
+    if failed or policy == "frozen":  # no answer to judge, or a store that takes no feedback
         return event
     record = feedback.record(store, db_id, q.question, "memory", res)
+    # a careless user approves a wrong answer, but not one that failed to run
+    event["false_approval"] = not correct and res.error is None and carelessly_approved(q.question_id, approve_wrong)
     try:
-        if correct:
+        if correct or event["false_approval"]:
             event["promoted"] = [i.id for i in feedback.mark_good(store, record.id)]
+            if policy == "raw" and (kept := feedback.keep_answer(store, record.id)) is not None:
+                event["added"] = [kept.id]
         elif gold.error is None:  # a broken gold query cannot be explained
             text = learner.correct(q.question, schema, res.sql, preview(pred), q.sql, preview(gold))
             event["correction"] = text
             if reveals_sql(text, q.sql):
                 event["revealed_sql"] = True
                 store.judge(record.id, "wrong", text)
+            elif policy == "raw":
+                if (kept := feedback.keep_correction(store, record.id, text)) is not None:
+                    event["added"] = [kept.id]
             else:
-                event["added"] = [i.id for i in feedback.mark_wrong(store, record.id, text, learner, db_file)]
+                added = feedback.mark_wrong(store, record.id, text, learner, db_file)
+                if policy == "verified" and added and not _fixes(q, db_id, llm, store, db_file):
+                    for item in added:
+                        store.archive(item.id)
+                    event["rejected"] = [i.id for i in added]
+                    added = []
+                event["added"] = [i.id for i in added]
     except LLMUnavailable:
         raise
     except Exception as e:
@@ -124,8 +159,20 @@ def step(q: bird.Question, db_id: str, llm, learner, store: Store, db_file: Path
     return event
 
 
+def _fixes(q: bird.Question, db_id: str, llm, store: Store, db_file: Path) -> bool:
+    """Ask the question again with the store as it now stands: is the answer right? A call that fails counts as no,
+    so rules nobody could check are not kept."""
+    try:
+        return score(answer(q.question, db_id, "memory", llm=llm, store=store, db_file=db_file), q, db_file)[0]
+    except LLMUnavailable:
+        raise
+    except Exception:
+        return False
+
+
 def run_loop(stream: list[bird.Question], test: list[bird.Question], db_id: str, llm, store: Store,
-             learner=None, db_file: Path | None = None, every: int = 10, progress=None) -> dict:
+             learner=None, db_file: Path | None = None, every: int = 10, progress=None, policy: str = "rules",
+             approve_wrong: float = 0.0) -> dict:
     """The whole simulation. progress gets the partial state after every step and checkpoint."""
     learner = learner or llm
     db_file = db_file or bird.db_path(db_id)
@@ -141,7 +188,7 @@ def run_loop(stream: list[bird.Question], test: list[bird.Question], db_id: str,
     emit()
     streak = 0
     for n, q in enumerate(stream, 1):
-        event = step(q, db_id, llm, learner, store, db_file, schema)
+        event = step(q, db_id, llm, learner, store, db_file, schema, policy, approve_wrong)
         state["events"].append(event)
         streak = streak + 1 if event["call_failed"] or event["feedback_error"] else 0
         emit()
@@ -163,6 +210,8 @@ def summarize(state: dict) -> dict:
         "corrections": sum(e["correction"] is not None for e in events),
         "revealed_sql": sum(e["revealed_sql"] for e in events),
         "rules_added": sum(len(e["added"]) for e in events),
+        "rejected": sum(len(e.get("rejected", [])) for e in events),
+        "false_approvals": sum(bool(e.get("false_approval")) for e in events),
         "promoted": sum(len(e["promoted"]) for e in events),
         "feedback_errors": sum(e["feedback_error"] is not None for e in events),
     }
@@ -175,7 +224,11 @@ def format_report(state: dict) -> str:
     s = summarize(state)
     lines = [f"Stream: {s['stream_n']} questions, {s['stream_ex']:.1%} right as they came. "
              f"{s['corrections']} corrections ({s['revealed_sql']} not learned from: they revealed SQL), "
-             f"{s['rules_added']} rules added, {s['promoted']} promoted to reviewed.", ""]
+             f"{s['rules_added']} items added, {s['promoted']} promoted to reviewed.", ""]
+    if s["rejected"]:
+        lines.insert(1, f"{s['rejected']} distilled rules were dropped: they did not fix the question they came from.")
+    if s["false_approvals"]:
+        lines.insert(1, f"{s['false_approvals']} wrong answers were approved by the careless user.")
     lines.append(f"{'after':>5} {'test EX':>8} {'draft':>6} {'reviewed':>9} {'certified':>10} {'stream EX since last':>21}")
     prev = 0
     for cp in state["checkpoints"]:
@@ -203,8 +256,12 @@ def main(argv: list[str] | None = None, llm=None, learner=None) -> int:
     p = argparse.ArgumentParser(prog="python -m app.learn", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--db", default=settings.db_id)
-    p.add_argument("--start", choices=["seeded", "empty"], default="seeded",
-                   help="seeded: begin from knowledge/<db>.yaml; empty: begin with no rules")
+    p.add_argument("--start", choices=["seeded", "shots", "empty"], default="seeded",
+                   help="seeded: begin from knowledge/<db>.yaml; shots: begin from the seed-split questions as "
+                        "examples (works for every database); empty: begin with no rules")
+    p.add_argument("--policy", choices=POLICIES, default="rules", help="what is written after each stream question")
+    p.add_argument("--approve-wrong", type=float, default=0.0, metavar="P",
+                   help="share of wrong stream answers a careless user approves instead of correcting (0 to 1)")
     p.add_argument("--stream-fraction", type=float, default=0.5, help="share of the eval split used as the stream")
     p.add_argument("--checkpoint-every", type=_positive, default=10, help="stream questions between test runs")
     p.add_argument("--limit", type=_positive, default=None, help="cap the stream and the test half at N each")
@@ -213,6 +270,8 @@ def main(argv: list[str] | None = None, llm=None, learner=None) -> int:
     args = p.parse_args(argv)
     if not 0 < args.stream_fraction < 1:
         p.error("--stream-fraction must be between 0 and 1")
+    if not 0 <= args.approve_wrong <= 1:
+        p.error("--approve-wrong must be between 0 and 1")
 
     if bird.data_missing(args.db):
         print(bird.MISSING_MESSAGE, file=sys.stderr)
@@ -234,7 +293,8 @@ def main(argv: list[str] | None = None, llm=None, learner=None) -> int:
 
     llm = llm or make_llm()
     tmp = tempfile.TemporaryDirectory()
-    meta = {"db_id": args.db, "start": args.start, "provider": settings.llm_provider, "model": settings.llm_model,
+    meta = {"db_id": args.db, "start": args.start, "policy": args.policy, "approve_wrong": args.approve_wrong,
+            "noise_seed": NOISE_SEED, "provider": settings.llm_provider, "model": settings.llm_model,
             "num_ctx": effective_num_ctx(),
             "stream_fraction": args.stream_fraction, "stream_seed": STREAM_SEED, "checkpoint_every": args.checkpoint_every,
             "stream_ids": [q.question_id for q in stream], "test_ids": [q.question_id for q in test],
@@ -255,11 +315,18 @@ def main(argv: list[str] | None = None, llm=None, learner=None) -> int:
     try:
         if args.start == "seeded":
             store, source = open_eval_store(args.db, Path(tmp.name), get_embedder())
+        elif args.start == "shots":
+            store = Store(Path(tmp.name) / "memory-learn.db", embedder=get_embedder())
+            shots = load_shots(args.db)
+            for shot in shots:
+                store.add(replace(shot, status="reviewed"))  # gold pairs, not drafts
+            source = f"{len(shots)} seed-split questions as examples"
         else:
             store, source = Store(Path(tmp.name) / "memory-learn.db", embedder=get_embedder()), "empty"
         meta["store"] = source
         print(f"Store for this run: {source}. The real store is not modified.")
-        run_loop(stream, test, args.db, llm, store, learner, every=args.checkpoint_every, progress=save)
+        run_loop(stream, test, args.db, llm, store, learner, every=args.checkpoint_every, progress=save,
+                 policy=args.policy, approve_wrong=args.approve_wrong)
     except LLMUnavailable:
         print(unavailable_hint(), file=sys.stderr)
         return 1
