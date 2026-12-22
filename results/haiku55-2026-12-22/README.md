@@ -48,11 +48,13 @@ again without its example items. One database and one model: a first reading, no
   both produce more queries with suspicious results (8 and 7 warned, against 1).
 - **There is little room to gain on this database.** The oracle, which reads each question's own evidence, gets 40,
   two more than `schema` and fewer than `memory`. 24 of the 76 questions are wrong in every mode including the
-  oracle, and 28 are right in every mode, so only 24 questions can separate any two systems. In the 24 that always
-  fail, the generated query usually answers a reasonable reading of the question and the gold query encodes another
-  (a different tie-break, an extra or missing column, `COUNT` against `COUNT(DISTINCT)`).
-- **The November pilot's gap was a small-model effect.** Qwen2.5-Coder 7B went from 31.6% to 55.3% with memory. Haiku
-  5.5 starts at 50.0% from the schema alone and ends in the same place, 56.6%.
+  oracle, and 28 are right in every mode, so only 24 questions can separate any two systems. Of the 24 that always
+  fail, 6 return a different number of columns from the gold query. The four read by hand (questions 90, 91, 94 and
+  101) each answer a reasonable reading of the question where the gold query encodes another: a different tie-break,
+  extra columns, or a looser meaning of a phrase. The other 20 have not been read.
+- **The November pilot's gap did not carry over.** Qwen2.5-Coder 7B went from 31.6% to 55.3% with memory. Haiku 5.5
+  starts at 50.0% from the schema alone and ends in the same place, 56.6%. The two runs also differ in retrieval and
+  in the knowledge file, so the model is the likely cause, not a proven one.
 
 ## Limits
 
