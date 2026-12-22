@@ -1,0 +1,1763 @@
+{
+  "run": {
+    "db_id": "codebase_community",
+    "start": "shots",
+    "policy": "frozen",
+    "approve_wrong": 0.0,
+    "noise_seed": 31,
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "num_ctx": null,
+    "stream_fraction": 0.5,
+    "stream_seed": 29,
+    "checkpoint_every": 1000,
+    "stream_ids": [
+      534,
+      535,
+      542,
+      543,
+      544,
+      545,
+      549,
+      550,
+      551,
+      552,
+      556,
+      561,
+      562,
+      567,
+      588,
+      591,
+      592,
+      593,
+      594,
+      595,
+      599,
+      603,
+      605,
+      607,
+      613,
+      616,
+      617,
+      624,
+      626,
+      627,
+      628,
+      630,
+      632,
+      634,
+      636,
+      637,
+      638,
+      640,
+      644,
+      645,
+      649,
+      651,
+      656,
+      657,
+      659,
+      668,
+      672,
+      678,
+      679,
+      690,
+      693,
+      694,
+      697,
+      701,
+      702,
+      703,
+      705,
+      712,
+      713,
+      715
+    ],
+    "test_ids": [
+      531,
+      533,
+      537,
+      540,
+      541,
+      548,
+      559,
+      564,
+      565,
+      568,
+      569,
+      571,
+      572,
+      574,
+      575,
+      577,
+      578,
+      579,
+      580,
+      581,
+      582,
+      585,
+      586,
+      590,
+      596,
+      597,
+      606,
+      608,
+      610,
+      614,
+      615,
+      618,
+      619,
+      620,
+      622,
+      623,
+      642,
+      643,
+      647,
+      648,
+      650,
+      653,
+      660,
+      661,
+      663,
+      664,
+      665,
+      666,
+      667,
+      671,
+      673,
+      675,
+      677,
+      680,
+      681,
+      683,
+      684,
+      685,
+      686,
+      687,
+      689,
+      691,
+      695,
+      698,
+      700,
+      704,
+      706,
+      708,
+      714,
+      716
+    ],
+    "git_commit": "f9b38e86226be1fa2b8f620cb7ab8b57873113e5",
+    "timestamp": "2026-12-22T07:36:03+00:00",
+    "store": "56 seed-split questions as examples"
+  },
+  "aborted": null,
+  "summary": {
+    "stream_n": 60,
+    "stream_call_failed": 0,
+    "stream_ex": 0.5833333333333334,
+    "corrections": 0,
+    "revealed_sql": 0,
+    "rules_added": 0,
+    "rejected": 0,
+    "false_approvals": 0,
+    "promoted": 0,
+    "feedback_errors": 0,
+    "held_out": {
+      "n": 70,
+      "ex_diff": 0.04285714285714286,
+      "only_a": 5,
+      "only_b": 2,
+      "p_mcnemar": 0.453125,
+      "ci95": [
+        -0.02857142857142857,
+        0.11428571428571428
+      ]
+    }
+  },
+  "events": [
+    {
+      "question_id": 534,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 535,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 542,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 543,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:538"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 544,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 545,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:538"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 549,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 550,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:654"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 551,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 552,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 556,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 561,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 562,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 567,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 588,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 591,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 592,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 593,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:625"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 594,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 595,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 599,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 603,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 605,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 607,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:646"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 613,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 616,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:611"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 617,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 624,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 626,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 627,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 628,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 630,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 632,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 634,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:658"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 636,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 637,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:688"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 638,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 640,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 644,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 645,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 649,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 651,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:655"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 656,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 657,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 659,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 668,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 672,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 678,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 679,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 690,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 693,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 694,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 697,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 701,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 702,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 703,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 705,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 712,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 713,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 715,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "after": 0,
+      "ex": 0.5428571428571428,
+      "call_failed": 0,
+      "items": {
+        "draft": 0,
+        "reviewed": 56,
+        "certified": 0
+      },
+      "questions": [
+        {
+          "question_id": 531,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 533,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 537,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 540,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 541,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 548,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 559,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 564,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 565,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 568,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 569,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 571,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 572,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 574,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 575,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 577,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 578,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 579,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 580,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 581,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 582,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 585,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 586,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 590,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 596,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 597,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 606,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 608,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 610,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 614,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 615,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 618,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 619,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 620,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 622,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 623,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 642,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 643,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 647,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 648,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 650,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 653,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 660,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 661,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 663,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 664,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 665,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 666,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 667,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 671,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 673,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 675,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 677,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 680,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 681,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 683,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 684,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 685,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 686,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 687,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 689,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 691,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 695,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 698,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 700,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 704,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 706,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 708,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 714,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 716,
+          "correct": false,
+          "call_failed": false
+        }
+      ]
+    },
+    {
+      "after": 60,
+      "ex": 0.5857142857142857,
+      "call_failed": 0,
+      "items": {
+        "draft": 0,
+        "reviewed": 56,
+        "certified": 0
+      },
+      "questions": [
+        {
+          "question_id": 531,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 533,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 537,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 540,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 541,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 548,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 559,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 564,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 565,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 568,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 569,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 571,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 572,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 574,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 575,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 577,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 578,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 579,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 580,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 581,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 582,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 585,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 586,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 590,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 596,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 597,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 606,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 608,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 610,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 614,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 615,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 618,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 619,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 620,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 622,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 623,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 642,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 643,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 647,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 648,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 650,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 653,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 660,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 661,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 663,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 664,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 665,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 666,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 667,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 671,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 673,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 675,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 677,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 680,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 681,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 683,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 684,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 685,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 686,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 687,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 689,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 691,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 695,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 698,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 700,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 704,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 706,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 708,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 714,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 716,
+          "correct": true,
+          "call_failed": false
+        }
+      ]
+    }
+  ],
+  "baseline_schema": 0.45714285714285713
+}

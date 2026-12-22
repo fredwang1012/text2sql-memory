@@ -1,0 +1,1862 @@
+{
+  "run": {
+    "db_id": "formula_1",
+    "start": "shots",
+    "policy": "rules",
+    "approve_wrong": 0.0,
+    "noise_seed": 31,
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "num_ctx": null,
+    "stream_fraction": 0.5,
+    "stream_seed": 29,
+    "checkpoint_every": 1000,
+    "stream_ids": [
+      849,
+      852,
+      854,
+      855,
+      857,
+      866,
+      870,
+      873,
+      875,
+      880,
+      881,
+      884,
+      886,
+      890,
+      891,
+      897,
+      898,
+      901,
+      903,
+      904,
+      907,
+      908,
+      915,
+      916,
+      920,
+      923,
+      932,
+      935,
+      936,
+      942,
+      943,
+      944,
+      947,
+      948,
+      950,
+      951,
+      952,
+      955,
+      957,
+      961,
+      962,
+      965,
+      966,
+      971,
+      972,
+      975,
+      976,
+      978,
+      979,
+      981,
+      987,
+      988,
+      990,
+      991,
+      993,
+      994,
+      995,
+      996,
+      998,
+      1000,
+      1002,
+      1006,
+      1016
+    ],
+    "test_ids": [
+      846,
+      848,
+      850,
+      851,
+      853,
+      856,
+      858,
+      859,
+      863,
+      864,
+      865,
+      868,
+      876,
+      877,
+      879,
+      882,
+      892,
+      893,
+      895,
+      899,
+      900,
+      902,
+      905,
+      909,
+      910,
+      911,
+      912,
+      921,
+      924,
+      925,
+      927,
+      929,
+      933,
+      934,
+      937,
+      938,
+      939,
+      941,
+      958,
+      959,
+      963,
+      964,
+      967,
+      969,
+      970,
+      973,
+      974,
+      980,
+      984,
+      989,
+      997,
+      1001,
+      1003,
+      1007,
+      1008,
+      1010,
+      1011,
+      1012,
+      1014,
+      1015,
+      1019
+    ],
+    "git_commit": "4f14cfd933246d79139f088a820e0d0dd16ba4d2",
+    "timestamp": "2026-12-22T20:45:29+00:00",
+    "store": "50 seed-split questions as examples"
+  },
+  "aborted": null,
+  "summary": {
+    "stream_n": 63,
+    "stream_call_failed": 0,
+    "stream_ex": 0.4444444444444444,
+    "corrections": 35,
+    "revealed_sql": 1,
+    "rules_added": 56,
+    "rejected": 0,
+    "false_approvals": 0,
+    "promoted": 4,
+    "feedback_errors": 0,
+    "held_out": {
+      "n": 61,
+      "ex_diff": -0.03278688524590164,
+      "only_a": 3,
+      "only_b": 5,
+      "p_mcnemar": 0.7265625,
+      "ci95": [
+        -0.13114754098360656,
+        0.04918032786885246
+      ]
+    }
+  },
+  "events": [
+    {
+      "question_id": 849,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:983"
+      ],
+      "added": [
+        "fb1-1",
+        "fb1-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks for the introduction page of the circuit itself, not the pages of individual races held there. That information is stored in the url field of the circuits table for the Circuit de Barcelona-Catalunya row, so you should return that circuit's url directly rather than joining to the races table, which gives one race page per event.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 852,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 854,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 855,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": "You pulled the links from the race records, but the question asks where to find information about the circuit itself, which is stored on the circuit record, not on each individual race. Each race links to its own season page, while the circuit's own reference page is held in the circuit's url field, so you should return that one circuit page instead of one link per race.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 857,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 866,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb6-1"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks who the driver was, so the answer must identify each person by name, not just by their profile link. The driver's forename and surname are stored separately in the drivers table and need to be returned alongside the website address, since the system only returned the URLs and left out the names that identify the players.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 870,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 873,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:872"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 875,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 880,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb10-1",
+        "fb10-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The percentage should be measured against Paul di Resta's fastest lap speed in the 853rd race, not the 854th. Your calculation used the following race as the baseline, which inflates the gap. Compute the difference between the two races' fastest lap speeds, then divide by the 853rd race's speed, and express it as a percent.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 881,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 884,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 886,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 890,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 891,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb6-1"
+      ],
+      "added": [
+        "fb15-1",
+        "fb15-2",
+        "fb15-3"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks for the drivers ordered by their championship standing after that race, not by where they finished the race itself, so the standings table should be used rather than the race results table. Your query ranked by finishing position in that single Grand Prix, which is a different measure. The standings snapshot for that race lists every driver who has points or a standing in the championship at that point, so the driver count is larger than the number of finishers.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 897,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb6-1"
+      ],
+      "added": [
+        "fb16-1",
+        "fb16-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The driver is right, but the maximum points figure is wrong: the system took the best single-race points from the results table, whereas the question asks for the highest points total a driver reached in the championship standings. Season-level points for a driver are recorded in the driver standings table after each race, so the maximum should be taken from there, not from individual race results.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 898,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb6-1"
+      ],
+      "added": [
+        "fb17-1"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system's answer is essentially right: the youngest Japanese driver is the one with the latest date of birth, and his age is measured as of today. The only difference is that age should be counted as the difference in calendar years rather than exact elapsed years, which matters little here since both give the same age. No correction to the identity or the age is needed beyond ensuring the nationality filter and the most recent birth date are used as the basis.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 901,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 903,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb19-1"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system counted only finishing positions of first place in race results, but the question asks about wins as recorded in the driver standings, where the cumulative win tally for each race is stored. Summing the recorded win counts in the standings for Schumacher at the Sepang circuit gives a much larger total than counting race victories, because the standings wins column reflects his career wins up to each race at that venue. Re-read the question as asking for the sum of those standings win figures for races held at Sepang, not a simple count of first-place finishes.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 904,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:926"
+      ],
+      "added": [
+        "fb20-1",
+        "fb20-2",
+        "fb20-3"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system looked at each race's recorded fastest lap time in the results table, but the question asks for the single quickest lap Schumacher set in any race, which is found by comparing individual lap times across all his laps in the lap-by-lap data, using the lap time in milliseconds rather than the summary fastest-lap text field. Text-based lap times like '1:27.452' do not sort reliably as numbers, so the comparison should be made on the numeric milliseconds value of each lap.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 907,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb21-1",
+        "fb21-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system's rows are right, but the question asks only for the race name and hosting country, so the extra race date column should not be in the output. Also, each race should appear once, so the result should be made distinct on the name and country pair rather than returning every joined row as-is.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 908,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb21-1"
+      ],
+      "added": [
+        "fb22-1",
+        "fb22-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks for the most laps in a single race, but the lap count belongs to individual lap-by-lap records rather than the summary laps column in results, which reflects a race-level total that does not capture the maximum lap number reached in the race timing data. The system also restricted the maximum to the results table and returned every race sharing that total, whereas the intended answer is the single highest lap number recorded across all races in the lap timing data, identifying one race with its name, year and host circuit location. Use the lap-by-lap timing table to find the highest lap number and return only the one race that produced it.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 915,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 916,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 920,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 923,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fb21-1"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 932,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 935,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:940"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 936,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb20-1"
+      ],
+      "added": [
+        "fb29-1",
+        "fb29-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks for the driver's official fastest lap as recorded for that race, which is stored in the per-driver race results table as a lap number, not something you derive from the lap-by-lap timing table. The lap-timing table is a raw record of every lap, so picking the quickest lap there can disagree with the official classification. Answer with the fastest-lap lap number from the race results for Hamilton in that 2008 Australian Grand Prix.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 942,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 943,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb22-1"
+      ],
+      "added": [
+        "fb31-1",
+        "fb31-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system measured completion by comparing each driver's laps to the longest lap count recorded in the lap timing data, but a driver's completion is better judged from the race results themselves: a driver completed the race when the result has a recorded finishing time, rather than when laps match a derived maximum. Drivers who were lapped or retired with a time still count as finishers in the result record, so the rate should be the share of entries in that 2008 Australian Grand Prix result set that have a non-empty race time, expressed as a percentage of all entries.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 944,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fb10-1",
+        "fb31-2"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 947,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 948,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb34-1",
+        "fb34-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks for one overall figure, the single highest points total achieved by any British constructor, not the best result for each team. Your answer breaks the results out per constructor, which is not what was asked, so you should return only the maximum across all British constructors' standings points. The nationality filter and the standings data you used were otherwise the right source.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 950,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb35-1",
+        "fb35-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system used the per-race constructor results table, but the question asks about the championship standings for that race, which is a different table holding each constructor's cumulative points after the race. Filter on that standings table for zero points at race 291 instead, since a constructor can have scored points in the race itself yet still show zero in the standings, or vice versa.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 951,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb36-1"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks about the standings records, not the per-race results: each constructor's season-by-race points tally is kept in the constructor standings table, which records the running standing after each race. The system used the race-by-race results table instead, which gives a different set of rows and counts, so it counted the wrong thing. Also, the answer should count the number of qualifying races (the race rows for each constructor with zero points) and then return how many constructors match exactly two such races, rather than counting constructors on the wrong basis.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 952,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb35-2"
+      ],
+      "added": [
+        "fb37-1"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system used the championship standings table, which records where constructors finished in each season's table, but the question asks about constructors ranked first in a race, so the race result data should be used instead. In the results records, the rank field indicates the fastest-lap ranking within each race, and a rank of 1 marks the constructor that set the quickest lap in that race. The set of constructors you get from that per-race rank is considerably smaller than the set from season standings, so the answer should be based on that field.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 955,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb38-1",
+        "fb38-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system misread what 'champion time' means: it averaged lap times for the champion driver, but the question asks about the race-winning finish time for each season's races, so the time should come from the race results where the finishing position order is first, not from lap-by-lap timings. The race total time is stored as an h:mm:ss.mmm text value in the results table that needs converting to seconds, and the season is taken from the race's year before filtering to years before 1975. No champion-standing join is needed; the average is simply taken across each year's race winners.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 957,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb31-2"
+      ],
+      "added": [
+        "fb39-1",
+        "fb39-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks about race entries, not unique drivers: each time an Italian driver failed to finish a race counts separately, so a driver who retired several times should be counted once per retirement. Also, 'did not finish' is recorded by a missing race time rather than an empty string, so the check should only look for a blank time value and not treat empty text as a separate case.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 961,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fb31-2",
+        "fb22-2"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [
+        "fb31-2"
+      ],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 962,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:953",
+        "shot:954"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 965,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 966,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb43-1"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The count should not come from the race results table, which lists every driver who started or entered the event. The intended population is the set of drivers recorded in the driver standings for that race, which is a narrower group, so you should count the standings entries for that race rather than distinct drivers in the results.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 971,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb6-1"
+      ],
+      "added": [
+        "fb44-1",
+        "fb44-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system found the right driver, but the question asks only for the reference name, so the answer should return just that single field rather than the forename and surname as well. The date of birth is stored as text, so the ordering should be done on a proper date value; your filter for non-missing birth dates is unnecessary because missing dates would sort out in the same way. Nothing else in the interpretation needs to change.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 972,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb37-1"
+      ],
+      "added": [
+        "fb45-1",
+        "fb45-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks for drivers born in 1971 who recorded a fastest lap time in any race, not only those who won the fastest-lap ranking in a race. The 'rank' column is a fastest-lap ranking that is only set for some results, so filtering on rank = 1 is too narrow; you should instead check whether the driver has a recorded fastest lap time (the fastestLapTime field being present). Driver results should be counted per appearance, so the same driver can appear many times, and the answer should list every qualifying driver-result row rather than one distinct driver.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 975,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb10-2"
+      ],
+      "added": [
+        "fb46-1",
+        "fb46-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system used the fastest-lap speed recorded in the results table, but the question asks about lap times, which are stored per lap in the lap-times data, so the slowest individual lap should be found there. Lap time is a text duration in minutes and seconds, so the slowest lap is the one with the largest recorded time, and its race's year is the answer. Speed figures in the results table summarize only each driver's single fastest lap, so they do not identify the slowest lap of the season.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 976,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb20-1"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks for the fastest individual first-lap times across races, so each lap-one record in a race should be ranked on its own rather than collapsed into each driver's best result across all races. Do not group by driver; a driver can appear more than once if several of their first laps rank highly. Use the recorded lap time for lap 1 as the ranking measure, and return the driver ID for each of the top five lap-one entries in ascending time order.",
+      "revealed_sql": true,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 978,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb21-1"
+      ],
+      "added": [
+        "fb48-1",
+        "fb48-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks how many circuits are located in Austria, not how many races were held there, so counting races per circuit is the wrong measure. Each circuit should appear once with its location and coordinates, and the result should be the distinct circuit entries. Note that the same physical venue can appear under two circuit records, so you should list each circuit record rather than aggregating race counts.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 979,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb22-2",
+        "fb39-2"
+      ],
+      "added": [
+        "fb49-1",
+        "fb49-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks for the race (identified by raceId) with the most finishers, but the system treated any row with a recorded race time as a finisher, which is not the right definition. A driver counts as a finisher based on the official finishing status, so retirements and lapped or non-classified entries must be judged by the status field (for example, 'Finished' or '+N Lap(s)' statuses) rather than by whether a time value exists. Recount finishers per race using that status meaning and pick the race with the highest count.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 981,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fb17-1"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 987,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb45-1",
+        "fb20-2"
+      ],
+      "added": [
+        "fb51-1",
+        "fb51-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system selected the wrong drivers: 'top 10' here refers to the fastest-lap ranking stored in the results table's rank field, not the race finishing position. Filter on that ranking field, keeping the same 2006 United States Grand Prix race, and then average the fastest lap times for those drivers.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 988,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb20-2",
+        "fb6-1",
+        "fb45-2"
+      ],
+      "added": [
+        "fb52-1",
+        "fb52-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The ranking should be based on the pit stop duration, which is recorded in seconds with decimals, not on the milliseconds column, which measures a different timing basis and changes the order of the drivers. The driver filters are otherwise right: German nationality and a birth year from 1980 to 1985. Averages should be taken per driver, and the top three are those with the lowest average stop duration.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 990,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 991,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fb45-2",
+        "fb6-1",
+        "shot:992"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 993,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb48-1",
+        "fb21-1"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system's answer is effectively right: the Hungaroring's country and coordinates match, and the location (Budapest) is a valid answer to the question about where the circuit is located, though the reference answer omits it. The extra OR condition on the reference code is harmless here, so no change in interpretation is needed; the question asks for the location as well as country and coordinates, so keeping the location column is appropriate.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 994,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fb22-2"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [
+        "fb22-2"
+      ],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 995,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb57-1"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system used per-race result points, but the question asks for the driver's score as recorded in the championship standings after each Turkish Grand Prix, which is a cumulative running total of points for the season rather than the points earned in that single race. The right data source is the driver standings table, where each race entry holds the driver's total points at that point in the season, so averaging those values across the Turkish Grand Prix editions gives the intended figure.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 996,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The 21st century's first ten years are 2000 through 2010 inclusive, not 2001 through 2010, so the window starts one year too late and drops 2000's races. The average should also be taken over the ten calendar years in that window, which the system has right, but its count covers the wrong span of seasons.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 998,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb59-1"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question is not asking for the 91st-ranked driver by position in the standings; 'ranked 91st' here refers to the driver who has exactly 91 points, a points-value lookup rather than an ordering offset. You should find all driver standing records where the accumulated points equal 91 and add up the number of wins across those records, since the answer is a total victory count rather than a single driver's wins.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1000,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb22-2"
+      ],
+      "added": [
+        "fb60-1",
+        "fb60-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system's answer names the right racetrack, but the question asks for the full location, and the intended answer is the circuit's location field (city/place) alone, not the track name and country. Returning the track name and country adds information the question did not ask for, so the answer should focus on the location value of the circuit hosting the latest race by date.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1002,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fb6-1",
+        "fb17-1"
+      ],
+      "added": [],
+      "rejected": [],
+      "promoted": [
+        "fb6-1",
+        "fb17-1"
+      ],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1006,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb45-1"
+      ],
+      "added": [
+        "fb62-1",
+        "fb62-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks for the single fastest individual lap across all races, so the system should look at the lap-by-lap timing records rather than the per-driver fastest-lap summary in the results table. Grouping by circuit to find a record for each track is unnecessary, since the answer is simply the lowest lap time overall. Lap times are stored as text in minutes:seconds.thousandths form, so they must be compared by their numeric value, not as plain strings.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1016,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fb6-1",
+        "fb52-2",
+        "fb62-1"
+      ],
+      "added": [
+        "fb63-1",
+        "fb63-2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system filtered by country and used the per-lap timing table, but the question refers to the Austrian Grand Prix as a race, and the lap record is the fastest lap time recorded in each race's results, not the fastest individual lap in the lap-by-lap table. Identify the race by its name (Austrian Grand Prix) rather than the circuit's country, and determine the record holder from the fastest lap time field in the results. The pit stop duration in the answer should then be the stop duration of that record-holding driver in that race, which the system already retrieved correctly in value but may have selected by the wrong criterion.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "after": 0,
+      "ex": 0.47540983606557374,
+      "call_failed": 0,
+      "items": {
+        "draft": 0,
+        "reviewed": 50,
+        "certified": 0
+      },
+      "questions": [
+        {
+          "question_id": 846,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 848,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 850,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 851,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 853,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 856,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 858,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 859,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 863,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 864,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 865,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 868,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 876,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 877,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 879,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 882,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 892,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 893,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 895,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 899,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 900,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 902,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 905,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 909,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 910,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 911,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 912,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 921,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 924,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 925,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 927,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 929,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 933,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 934,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 937,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 938,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 939,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 941,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 958,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 959,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 963,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 964,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 967,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 969,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 970,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 973,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 974,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 980,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 984,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 989,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 997,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1001,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1003,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1007,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1008,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1010,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1011,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1012,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1014,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1015,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1019,
+          "correct": false,
+          "call_failed": false
+        }
+      ]
+    },
+    {
+      "after": 63,
+      "ex": 0.4426229508196721,
+      "call_failed": 0,
+      "items": {
+        "draft": 52,
+        "reviewed": 54,
+        "certified": 0
+      },
+      "questions": [
+        {
+          "question_id": 846,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 848,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 850,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 851,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 853,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 856,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 858,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 859,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 863,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 864,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 865,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 868,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 876,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 877,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 879,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 882,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 892,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 893,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 895,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 899,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 900,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 902,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 905,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 909,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 910,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 911,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 912,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 921,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 924,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 925,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 927,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 929,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 933,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 934,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 937,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 938,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 939,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 941,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 958,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 959,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 963,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 964,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 967,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 969,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 970,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 973,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 974,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 980,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 984,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 989,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 997,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1001,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1003,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1007,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1008,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1010,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1011,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1012,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1014,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1015,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1019,
+          "correct": false,
+          "call_failed": false
+        }
+      ]
+    }
+  ],
+  "baseline_schema": 0.4098360655737705
+}
