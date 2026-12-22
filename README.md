@@ -281,7 +281,11 @@ under each:
 distilling adds nothing. `--approve-wrong P` makes the simulated user careless: a wrong answer that ran is approved
 with probability `P` instead of corrected. Which questions are approved depends only on the question id, so every
 policy meets the same noise. Under `raw` an approved wrong query is stored as an example; under `rules` and
-`verified` it can promote the drafts it cited. A full run on
+`verified` it can promote the drafts it cited.
+
+`python -m app.policy_report FILE [FILE ...]` reads the `--json` files of several runs, pools them over databases by
+policy and approval rate, and compares each policy's last checkpoint with its own start, with `frozen` and with `raw`
+on the same held-out questions. A full run on
 `financial` is roughly 270 to 600 model calls; the exact range is printed before you confirm.
 
 ## Tests
