@@ -218,7 +218,13 @@ carry over.
 A second Haiku 5.5 run covers the other ten databases in four modes
 ([files](results/haiku55-headroom-2026-12-22/README.md)). Over all 1,054 eval questions: `schema` 48.5%, `fewshot`
 56.6%, `docs+shots` 56.8%, oracle 58.8%. The evidence is worth about 10 points, and seed examples of the same database
-recover about 8 of them. Any system that learns from solved or corrected questions has to beat that baseline. The harness itself is tested end to end with a fake model, which returns gold SQL only when the needed
+recover about 8 of them. Any system that learns from solved or corrected questions has to beat that baseline.
+
+A first pilot of the learning loop on that footing ([files](results/haiku55-policies-2026-12-22/README.md)) found no
+gain. On three databases, starting from the seed examples and taking feedback on 179 stream questions, none of the
+three write policies below improved the 189 held-out questions (46.7% before; +0.4 to -5.4 points after, with two
+identical runs already 0.9 points apart on average). Rules distilled from corrections and used at once were the one
+clear effect, and it was a loss. Only 3 corrections in 10 fixed the question they were written for. The harness itself is tested end to end with a fake model, which returns gold SQL only when the needed
 rule is present.
 
 ## Learning from corrections
