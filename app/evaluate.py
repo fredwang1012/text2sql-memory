@@ -2,8 +2,10 @@
 
 Modes: schema (schema only), docs (schema plus the closest data-dictionary chunks: the flat-RAG baseline), memory
 (schema plus retrieved rules) and, with --oracle, the BIRD evidence handed to the model as a single rule. The oracle row
-is an upper-bound reference, not a fair system: it reads eval evidence. Each pair of fair modes is compared with an
-exact McNemar test and a bootstrap interval on the EX gap.
+is an upper-bound reference, not a fair system: it reads eval evidence. Two more baselines run only when named in
+--modes: fewshot (schema plus the closest seed-split questions with their evidence and SQL) and docs+shots (doc chunks
+and those examples searched together). They use the seed split raw, where memory uses it curated. Each pair of fair
+modes is compared with an exact McNemar test and a bootstrap interval on the EX gap.
 """
 import argparse
 import hashlib
@@ -22,9 +24,10 @@ from app.docs import Docs, load_chunks
 from app.embedder import get_embedder
 from app.execute import Result as ExecResult
 from app.execute import run, same_result
+from app.fewshot import CORPUS_MODES, DOCS_SHOTS, FEWSHOT, build_corpus, load_shots
 from app.llm import LLM, Draft, LLMTransient, LLMUnavailable, effective_num_ctx, make_llm, unavailable_hint
 from app.memory import KINDS, Item, Store
-from app.pipeline import Result, answer
+from app.pipeline import MODES, Result, answer
 from app.retrieve import DEFAULT_K
 from app.sanity import coverage, referenced_columns
 from app.schema import introspect
@@ -33,9 +36,10 @@ from app.stats import compare
 from app.textindex import Index
 
 ORACLE = "oracle"
-MODES = ("schema", "docs", "memory")
+DEFAULT_MODES = ("schema", "docs", "memory")  # fewshot and docs+shots run only when asked for
 # (A, B) pairs reported when both ran: does A beat B on the same questions
-COMPARISONS = (("memory", "schema"), ("docs", "schema"), ("memory", "docs"))
+COMPARISONS = (("memory", "schema"), ("docs", "schema"), (FEWSHOT, "schema"), (DOCS_SHOTS, "schema"),
+               ("memory", "docs"), ("memory", FEWSHOT), ("memory", DOCS_SHOTS))
 MAX_ROWS = 10**7  # effectively uncapped when scoring: a capped gold and prediction would compare different row subsets
 MAX_FAILURES = 5  # consecutive per-question failures before the run is abandoned
 NEAR_CTX = 0.95  # a prompt using this share of the context window may have been cut by the server
@@ -130,8 +134,10 @@ def _git_commit() -> str | None:
     return (out.stdout.strip() or None) if out.returncode == 0 else None
 
 
-def run_metadata(store: Store | None, db_id: str, docs: Docs | None = None, exclude_kinds: tuple[str, ...] = ()) -> dict:
-    """What the results depend on: the retrieval mode actually in use, the knowledge file, any ablation and the code."""
+def run_metadata(store: Store | None, db_id: str, docs: Docs | None = None, exclude_kinds: tuple[str, ...] = (),
+                 shots: int | None = None) -> dict:
+    """What the results depend on: the retrieval mode actually in use, the knowledge file, any ablation and the code.
+    shots is the number of seed examples the fewshot and docs+shots baselines search, when either ran."""
     meta: dict = {"k": DEFAULT_K, "git_commit": _git_commit(), "excluded_kinds": list(exclude_kinds)}
     path = knowledge_path(db_id)
     meta["knowledge_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
@@ -142,6 +148,8 @@ def run_metadata(store: Store | None, db_id: str, docs: Docs | None = None, excl
     if docs is not None:
         meta["docs_chunks"] = len(docs.chunks)
         meta["docs_retrieval_mode"] = docs.index.mode
+    if shots is not None:
+        meta["shots"] = shots
     return meta
 
 
@@ -164,7 +172,7 @@ def run_mode(mode: str, questions: list[bird.Question], db_id: str, llm: LLM, st
     in an earlier run (--resume); those questions are not asked again."""
     db_file = db_file or bird.db_path(db_id)
     oracle = _OracleLLM(llm, db_id) if mode == ORACLE else None
-    tables = introspect(db_file) if mode in ("docs", "memory") else []
+    tables = introspect(db_file) if mode in CORPUS_MODES or mode == "memory" else []
     usage_log = getattr(llm, "usage_log", None)  # token counts per call, when the backend keeps them
     num_ctx = getattr(llm, "num_ctx", None)
     warned_ctx = False
@@ -233,13 +241,15 @@ def comparisons(results: dict[str, dict]) -> dict[str, dict]:
 
 
 def format_report(results: dict[str, dict]) -> str:
-    lines = [f"{'mode':<8} {'n':>4} {'EX':>7} {'errors':>7} {'rules/q':>8} {'coverage':>9} {'warned':>7} {'failed':>7}"]
+    labels = {mode: "oracle*" if mode == ORACLE else mode for mode in results}
+    w = max([8, *(len(label) for label in labels.values())])
+    lines = [f"{'mode':<{w}} {'n':>4} {'EX':>7} {'errors':>7} {'rules/q':>8} {'coverage':>9} {'warned':>7} {'failed':>7}"]
     for mode, r in results.items():
         s = r["summary"]
-        label = "oracle*" if mode == ORACLE else mode
+        label = labels[mode]
         rules = "n/a" if mode == ORACLE else f"{s['mean_rules_used']:.2f}"  # its one rule is not a store item
         cov = "n/a" if s.get("mean_coverage") is None else f"{s['mean_coverage']:.1%}"
-        lines.append(f"{label:<8} {s['n']:>4} {s['ex']:>7.1%} {s['error_rate']:>7.1%} {rules:>8} {cov:>9} "
+        lines.append(f"{label:<{w}} {s['n']:>4} {s['ex']:>7.1%} {s['error_rate']:>7.1%} {rules:>8} {cov:>9} "
                      f"{s.get('n_warned', 0):>7} {s.get('n_call_failed', 0):>7}")
     gold_bad = max((r["summary"]["n_gold_error"] for r in results.values()), default=0)
     footer = f"Gold queries that failed to run (counted as wrong): {gold_bad} per mode."
@@ -249,20 +259,21 @@ def format_report(results: dict[str, dict]) -> str:
     diffs = sorted({d for r in results.values() for d in r["summary"]["by_difficulty"]})
     if diffs:
         lines.append("")
-        lines.append(f"{'EX by difficulty':<18}" + "".join(f"{'oracle*' if m == ORACLE else m:>9}" for m in results))
+        lines.append(f"{'EX by difficulty':<18}" + "".join(f"{labels[m]:>{w + 1}}" for m in results))
         for d in diffs:
             cells = []
             for r in results.values():
                 b = r["summary"]["by_difficulty"].get(d)
-                cells.append(f"{b['ex']:>9.1%}" if b else f"{'-':>9}")
+                cells.append(f"{b['ex']:>{w + 1}.1%}" if b else f"{'-':>{w + 1}}")
             lines.append(f"{d:<18}" + "".join(cells))
     tests = comparisons(results)
     if tests:
         lines.append("")
-        lines.append(f"{'paired test':<18} {'gap':>7} {'95% CI':>17} {'wins':>6} {'losses':>7} {'p':>7}")
+        tw = max([18, *(len(name) for name in tests)])
+        lines.append(f"{'paired test':<{tw}} {'gap':>7} {'95% CI':>17} {'wins':>6} {'losses':>7} {'p':>7}")
         for name, t in tests.items():
             ci = f"[{t['ci95'][0]:+.1%}, {t['ci95'][1]:+.1%}]"
-            lines.append(f"{name:<18} {t['ex_diff']:>+7.1%} {ci:>17} {t['only_a']:>6} {t['only_b']:>7} "
+            lines.append(f"{name:<{tw}} {t['ex_diff']:>+7.1%} {ci:>17} {t['only_a']:>6} {t['only_b']:>7} "
                          f"{t['p_mcnemar']:>7.3f}")
         lines.append("wins/losses: questions only the first/second mode got right. p: exact McNemar, two-sided.")
     footer += ("\ncoverage: share of the gold query's columns (keys left out) named in the items shown. "
@@ -349,7 +360,8 @@ def _write_json(path: Path, args, questions: list[bird.Question], modes: list[st
 def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m app.evaluate", description=__doc__)
     p.add_argument("--db", default=settings.db_id)
-    p.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES))
+    p.add_argument("--modes", nargs="+", choices=MODES, default=list(DEFAULT_MODES),
+                   help=f"default: {' '.join(DEFAULT_MODES)}")
     p.add_argument("--oracle", action="store_true", help="also run the evidence upper-bound reference")
     p.add_argument("--exclude-kinds", nargs="+", choices=KINDS, default=[], metavar="KIND",
                    help=f"ablation: leave these item kinds out of the memory store ({', '.join(KINDS)})")
@@ -372,10 +384,17 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         return 1
     modes = list(dict.fromkeys(args.modes)) + ([ORACLE] if args.oracle else [])
     exclude = tuple(dict.fromkeys(args.exclude_kinds))
-    chunks = load_chunks(args.db) if "docs" in modes else []
-    if "docs" in modes and not chunks:
-        print(f"No data-dictionary files for {args.db} (database_description/*.csv), so docs mode cannot run. "
-              "Rerun scripts/get_bird.py or leave docs out of --modes.", file=sys.stderr)
+    need_chunks = [m for m in modes if m in ("docs", DOCS_SHOTS)]
+    chunks = load_chunks(args.db) if need_chunks else []
+    if need_chunks and not chunks:
+        print(f"No data-dictionary files for {args.db} (database_description/*.csv), so {need_chunks[0]} mode cannot "
+              f"run. Rerun scripts/get_bird.py or leave {' and '.join(need_chunks)} out of --modes.", file=sys.stderr)
+        return 1
+    need_shots = [m for m in modes if m in (FEWSHOT, DOCS_SHOTS)]
+    shots = load_shots(args.db) if need_shots else []
+    if need_shots and not shots:
+        print(f"No seed-split questions for {args.db}, so {need_shots[0]} mode has no examples to show. "
+              f"Leave {' and '.join(need_shots)} out of --modes.", file=sys.stderr)
         return 1
     done: dict[str, dict[int, dict]] = {}
     if args.resume:
@@ -409,7 +428,7 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
             kept = [done[m][q.question_id] for q in questions if q.question_id in done[m]]
             results[m] = {"summary": _summary(kept), "questions": kept}
     store = None
-    docs = None
+    corpora: dict[str, Docs] = {}
     meta: dict = {}
     aborted = None
     status = 0
@@ -428,14 +447,22 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         if "memory" in modes:
             store, source = open_eval_store(args.db, Path(tmp.name), get_embedder(), exclude)
             print(f"Memory store for this run: {source}. The real store is not modified.")
-        if "docs" in modes:
-            docs = Docs(chunks, get_embedder())  # after the confirmation: embedding the chunks can take a while
+        for m in modes:  # after the confirmation: embedding the chunks can take a while
+            if m in CORPUS_MODES:
+                corpora[m] = build_corpus(m, chunks, shots, get_embedder())
+        if "docs" in corpora:
+            docs = corpora["docs"]
             print(f"Docs baseline: {len(docs.chunks)} column descriptions ({docs.index.mode} retrieval).")
-        meta = run_metadata(store, args.db, docs, exclude)
+        if need_shots:
+            print(f"Seed-example baselines ({', '.join(need_shots)}): {len(shots)} seed questions with their evidence "
+                  f"and SQL ({corpora[need_shots[0]].index.mode} retrieval).")
+        meta = run_metadata(store, args.db, corpora.get("docs"), exclude, len(shots) if need_shots else None)
+        if need_chunks:
+            meta.setdefault("docs_chunks", len(chunks))
         for mode in modes:
             print(f"Running {mode}...", flush=True)
-            results[mode] = run_mode(mode, questions, args.db, llm, store, progress=progress, docs=docs,
-                                     done=done.get(mode))
+            results[mode] = run_mode(mode, questions, args.db, llm, store, progress=progress,
+                                     docs=corpora.get(mode), done=done.get(mode))
             save()
     except LLMUnavailable:
         print(unavailable_hint(), file=sys.stderr)
