@@ -220,12 +220,21 @@ A second Haiku 5.5 run covers the other ten databases in four modes
 56.6%, `docs+shots` 56.8%, oracle 58.8%. The evidence is worth about 10 points, and seed examples of the same database
 recover about 8 of them. Any system that learns from solved or corrected questions has to beat that baseline.
 
-A first pilot of the learning loop on that footing ([files](results/haiku55-policies-2026-12-22/README.md)) found no
-gain. On three databases, starting from the seed examples and taking feedback on 179 stream questions, none of the
-three write policies below improved the 189 held-out questions (46.7% before; +0.4 to -5.4 points after, with two
-identical runs already 0.9 points apart on average). Rules distilled from corrections and used at once were the one
-clear effect, and it was a loss. Only 3 corrections in 10 fixed the question they were written for. The harness itself is tested end to end with a fake model, which returns gold SQL only when the needed
-rule is present.
+A first pilot of the learning loop on that footing ([files](results/haiku55-policies-2026-12-22/README.md)) found
+little to learn. On three databases, starting from the seed examples and taking feedback on 179 stream questions, the
+189 held-out questions went from 46.5% (two identical runs are already 1.0 point apart on average) to:
+
+| | `raw` | `rules` | `verified` | `sql` | `solved` |
+| --- | --- | --- | --- | --- | --- |
+| Careful user | -2.5 | -5.2 | -1.5 | +3.8 | +1.7 |
+| 30% of wrong answers approved | +0.6 | -3.1 | -1.0 | +0.6 | |
+
+Feedback in words did not help, and rules distilled from it and used at once hurt (95% interval -9.5 to -1.0). Only 3
+corrections in 10 fixed the question they were written for. Even a user who hands over the right query gains under 4
+points (interval +0.2 to +7.6), and that gain is gone when 3 in 10 wrong answers are approved by mistake.
+
+The harness itself is tested end to end with a fake model, which returns gold SQL only when the needed rule is
+present.
 
 ## Learning from corrections
 
