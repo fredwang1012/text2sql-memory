@@ -22,12 +22,13 @@ sys.path.insert(0, str(HERE.parent.parent))
 
 from app.stats import compare  # noqa: E402
 
-CONDS = [("raw", 0.0), ("rules", 0.0), ("verified", 0.0), ("raw", 0.3), ("rules", 0.3), ("verified", 0.3)]
 runs = {}
 for f in sorted(glob.glob(str(HERE / "*-n??.json"))):
     j = json.loads(Path(f).read_text(encoding="utf-8"))
     runs[(j["run"]["db_id"], j["run"]["policy"], j["run"]["approve_wrong"])] = j
 dbs = sorted({k[0] for k in runs})
+ORDER = ["raw", "rules", "verified", "sql", "solved"]
+CONDS = sorted({(p, r) for _, p, r in runs if p != "frozen"}, key=lambda c: (c[1], ORDER.index(c[0])))
 
 base = collections.defaultdict(list)
 for (db, policy, _), j in runs.items():
