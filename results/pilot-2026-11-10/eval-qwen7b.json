@@ -1,0 +1,4791 @@
+{
+  "db_id": "financial",
+  "provider": "openai",
+  "model": "qwen2.5-coder:7b-8k",
+  "effort": null,
+  "base_url": "http://127.0.0.1:11434/v1",
+  "timestamp": "2026-11-10T06:39:37+00:00",
+  "modes_requested": [
+    "schema",
+    "docs",
+    "memory"
+  ],
+  "oracle": false,
+  "limit": null,
+  "questions_per_mode": 76,
+  "eval_question_ids": [
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    96,
+    97,
+    98,
+    99,
+    101,
+    102,
+    103,
+    110,
+    111,
+    112,
+    113,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    124,
+    125,
+    127,
+    128,
+    129,
+    130,
+    132,
+    134,
+    135,
+    136,
+    137,
+    139,
+    140,
+    142,
+    143,
+    144,
+    146,
+    147,
+    148,
+    149,
+    150,
+    152,
+    153,
+    155,
+    157,
+    160,
+    161,
+    162,
+    163,
+    165,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    176,
+    178,
+    180,
+    181,
+    182,
+    183,
+    184,
+    186,
+    187,
+    189,
+    191,
+    192,
+    194
+  ],
+  "split_file": "data\\split-financial.json",
+  "run": {
+    "k": 8,
+    "git_commit": "0bbb8bc1dc14fefbd92d2734bb8162dedf1a5fe6",
+    "excluded_kinds": [],
+    "knowledge_sha256": "fc41523021c07b2e495708362238bd48f47f3b9f830d4b924c2c2569cc586351",
+    "retrieval_mode": "hybrid",
+    "docs_chunks": 55,
+    "docs_retrieval_mode": "hybrid"
+  },
+  "aborted": null,
+  "results": {
+    "schema": {
+      "summary": {
+        "n": 76,
+        "correct": 24,
+        "n_gold_error": 0,
+        "n_truncated": 0,
+        "ex": 0.3157894736842105,
+        "error_rate": 0.19736842105263158,
+        "mean_rules_used": 0.0,
+        "n_warned": 10,
+        "mean_coverage": null,
+        "by_difficulty": {
+          "challenging": {
+            "n": 7,
+            "ex": 0.0
+          },
+          "moderate": {
+            "n": 27,
+            "ex": 0.1111111111111111
+          },
+          "simple": {
+            "n": 42,
+            "ex": 0.5
+          }
+        }
+      },
+      "questions": [
+        {
+          "question_id": 89,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "timeout",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM account AS T1 JOIN disp AS T2 ON T1.account_id = T2.account_id JOIN client AS T3 ON T2.client_id = T3.client_id JOIN district AS T4 ON T3.district_id = T4.district_id WHERE T4.A3 = 'east Bohemia' AND T2.type = 'OWNER' AND T1.date < ( SELECT MIN(date) FROM trans WHERE trans.account_id = T1.account_id )",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 90,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A3 = 'Prague'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 91,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT AVG(A10) AS avg_unemployment FROM district WHERE A8 BETWEEN 1995 AND 1996",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [
+            "column avg_unemployment is entirely NULL"
+          ],
+          "coverage": null
+        },
+        {
+          "question_id": 92,
+          "difficulty": "simple",
+          "correct": false,
+          "error": "no such column: T2.salary",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(*) FROM ( SELECT T1.district_id FROM district AS T1 JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T2.gender = 'F' GROUP BY T1.district_id HAVING AVG(T2.salary) > 6000 AND AVG(T2.salary) < 10000 )",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 93,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(client_id) FROM client WHERE gender = 'M' AND district_id IN ( SELECT district_id FROM district WHERE A3 = 'north Bohemia' ) AND client_id IN ( SELECT client_id FROM disp WHERE disp_id IN ( SELECT disp_id FROM card WHERE type = 'gold' ) )",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 94,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": "no such column: T2.salary",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH avg_salary AS ( SELECT T1.account_id, AVG(T2.salary) AS avg_sal FROM account AS T1 JOIN client AS T2 ON T1.client_id = T2.client_id WHERE T2.gender = 'F' GROUP BY T1.account_id ) SELECT MIN(avg_sal) AS min_avg_sal, MAX(avg_sal) AS max_avg_sal, max_avg_sal - min_avg_sal AS gap FROM avg_salary;",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 96,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT d.client_id) FROM disp d JOIN account a ON d.account_id = a.account_id WHERE a.frequency = 'POPLATEK TYDNE' AND d.type = 'OWNER'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 97,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id FROM disp AS T1 JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T1.type = 'DISPONENT' AND T2.frequency = 'POPLATEK PO OBRATU'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 98,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH approved_loans AS ( SELECT account_id, MIN(amount) AS min_amount FROM loan WHERE STRFTIME('%Y', date) = '1997' GROUP BY account_id ) SELECT a.account_id, a.frequency FROM account a JOIN approved_loans al ON a.account_id = al.account_id WHERE al.min_amount = ( SELECT MIN(min_amount) FROM approved_loans ) AND a.frequency = 'POPLATEK TYDNE'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [
+            "empty result"
+          ],
+          "coverage": null
+        },
+        {
+          "question_id": 99,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH loan_accounts AS ( SELECT account_id FROM loan WHERE date <= date('now','-12 months') AND status = 'A' ), high_amount_accounts AS ( SELECT account_id FROM loan WHERE amount = ( SELECT MAX(amount) FROM loan ) ), old_accounts AS ( SELECT account_id FROM account WHERE date LIKE '1993%' ) SELECT DISTINCT la.account_id FROM loan_accounts la JOIN high_amount_accounts haa ON la.account_id = haa.account_id JOIN old_accounts oa ON la.account_id = oa.account_id",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [
+            "empty result"
+          ],
+          "coverage": null
+        },
+        {
+          "question_id": 101,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT account_id FROM trans WHERE date LIKE '1995%' ORDER BY date ASC LIMIT 1;",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 102,
+          "difficulty": "simple",
+          "correct": false,
+          "error": "no such column: T1.amount",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT DISTINCT T1.account_id FROM account AS T1 JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T1.date < '1997-01-01' AND T1.amount > 3000",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 103,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T3.issued = '1994-03-03'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 110,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.disp_id FROM disp AS T1 JOIN account AS T2 ON T1.account_id = T2.account_id JOIN trans AS T3 ON T2.account_id = T3.account_id WHERE T3.date = '1998-09-02' AND T3.amount = 5100",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 111,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN client AS T3 ON T2.client_id = T3.client_id INNER JOIN district AS T4 ON T3.district_id = T4.district_id WHERE T4.A2 = 'Litomerice' AND STRFTIME('%Y', T1.date) = '1996'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 112,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.district_id FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id WHERE T1.gender = 'F' AND T1.birth_date = '1976-01-29'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 113,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.birth_date FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id JOIN account AS T3 ON T2.account_id = T3.account_id JOIN loan AS T4 ON T3.account_id = T4.account_id WHERE T4.amount = 98832 AND T4.date = '1996-01-03'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 115,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH south_bohemia AS ( SELECT district_id FROM district WHERE A3 = 'south Bohemia' ), male_clients AS ( SELECT COUNT(client_id) AS male_count FROM client WHERE gender = 'M' AND district_id IN ( SELECT district_id FROM south_bohemia ) ), total_clients AS ( SELECT COUNT(client_id) AS total_count FROM client WHERE district_id IN ( SELECT district_id FROM south_bohemia ) ) SELECT CAST(male_count AS REAL) * 100 / total_count AS percentage FROM male_clients, total_clients;",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 116,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": "no such column: T1.client_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH first_loan AS ( SELECT T1.client_id FROM loan AS T1 JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T1.date = '1993-07-05' ), account_balance AS ( SELECT T1.client_id, SUM(T1.amount) AS balance FROM trans AS T1 JOIN first_loan AS T2 ON T1.account_id = T2.account_id WHERE T1.date BETWEEN '1993-03-22' AND '1998-12-27' GROUP BY T1.client_id ) SELECT (balance - ( SELECT balance FROM account_balance WHERE client_id = first_loan.client_id LIMIT 1 )) / ( SELECT balance FROM account_balance WHERE client_id = first_loan.client_id LIMIT 1 ) AS increase_rate FROM first_loan, account_balance WHERE first_loan.client_id = account_balance.client_id",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 117,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN status = 'A' THEN amount ELSE 0 END) AS REAL) * 100 / SUM(amount) FROM loan",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 118,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN T1.status = 'A' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM loan AS T1 WHERE T1.amount < 100000",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 119,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: T2.issued",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id, T3.A2, T3.A3 FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T1.district_id = T3.district_id WHERE T1.date LIKE '1993%' AND T2.issued > T1.date",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 120,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id, T1.frequency FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A3 = 'east Bohemia' AND T1.date BETWEEN '1995-01-01' AND '2000-12-31'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 121,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id, T1.date FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A3 = 'Prachatice'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [
+            "empty result"
+          ],
+          "coverage": null
+        },
+        {
+          "question_id": 122,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.A2, T1.A3 FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id INNER JOIN loan AS T3 ON T2.account_id = T3.account_id WHERE T3.loan_id = 4990",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 124,
+          "difficulty": "simple",
+          "correct": false,
+          "error": "no such column: T2.salary",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.loan_id, T3.A3, AVG(T2.salary) AS avg_salary FROM loan AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN client AS T4 ON T2.client_id = T4.client_id INNER JOIN district AS T3 ON T4.district_id = T3.district_id WHERE T1.duration = 60 GROUP BY T1.loan_id, T3.A3",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 125,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": "no such column: d.A3",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH running_loans AS ( SELECT l.account_id, d.A3, d.A10 FROM loan l JOIN account a ON l.account_id = a.account_id JOIN disp d ON a.account_id = d.account_id WHERE l.status = 'A' ), debtors AS ( SELECT r.account_id, d.A3, d.A10 FROM running_loans r JOIN disp d ON r.account_id = d.account_id WHERE r.amount > 0 ) SELECT A3, A10, ( SELECT A10 FROM district WHERE A8 = 1996 ) - ( SELECT A10 FROM district WHERE A8 = 1995 ) AS unemployment_rate_increase FROM debtors GROUP BY A3, A10;",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 127,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT account_id FROM account WHERE frequency = 'POPLATEK MESICNE'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 128,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.district_id, COUNT(T2.client_id) AS female_count FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T2.gender = 'F' GROUP BY T1.district_id ORDER BY female_count DESC LIMIT 9;",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 129,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: T2.district_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH withdrawals AS ( SELECT T1.district_id, SUM(T2.amount) AS total_withdrawals FROM district AS T1 JOIN trans AS T2 ON T1.district_id = T2.district_id WHERE T2.type = 'VYBER' AND T2.date BETWEEN '1996-01-01' AND '1996-01-31' GROUP BY T1.district_id ) SELECT T1.A2, T2.total_withdrawals FROM district AS T1 JOIN withdrawals AS T2 ON T1.district_id = T2.district_id ORDER BY T2.total_withdrawals DESC LIMIT 10;",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 130,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "ambiguous column name: client_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT c.client_id) FROM client c JOIN disp d ON c.client_id = d.client_id JOIN account a ON d.account_id = a.account_id JOIN district dt ON c.district_id = dt.district_id WHERE dt.A3 = 'south Bohemia' AND d.type = 'OWNER' AND c.client_id NOT IN (SELECT client_id FROM card)",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 132,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT AVG(loan.amount) FROM loan JOIN disp ON loan.account_id = disp.account_id JOIN client ON disp.client_id = client.client_id WHERE client.gender = 'M'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 134,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM account AS T1 JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T1.date LIKE '1996%' AND T2.type = 'OWNER'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 135,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM account AS T1 JOIN disp AS T2 ON T1.account_id = T2.account_id JOIN trans AS T3 ON T1.account_id = T3.account_id WHERE T2.type = 'OWNER' AND T3.type = 'VYBER KARTOU' AND T1.frequency = 'POPLATEK MESICNE' AND T3.balance < 0;",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 136,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T1.date BETWEEN '1995-01-01' AND '1997-12-31' AND T2.frequency = 'POPLATEK MESICNE' AND T1.amount >= 250000 AND T1.status = 'A'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 137,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A8 = 1 AND T1.frequency = 'POPLATEK MESICNE'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 139,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(*) FROM disp WHERE type = 'OWNER' AND client_id IN (SELECT client_id FROM client WHERE gender = 'F' AND birth_date BETWEEN '1950-01-01' AND '1960-12-31')",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 140,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(account_id) FROM account WHERE district_id IN (SELECT district_id FROM district WHERE A2 = 'Pisek')",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 142,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT DISTINCT T1.account_id FROM `order` AS T1 JOIN account AS T2 ON T1.account_id = T2.account_id JOIN district AS T3 ON T2.district_id = T3.district_id WHERE T3.A2 = 'Pisek' AND T1.k_symbol = 'SIPO'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 143,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT DISTINCT T1.account_id FROM account AS T1 JOIN disp AS T2 ON T1.account_id = T2.account_id JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T3.type = 'gold'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 144,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT AVG(T1.amount) FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T2.frequency = 'POPLATEK MESICNE' AND T1.date BETWEEN '2021-01-01' AND '2021-12-31' AND T1.type = 'VYDAJ' AND T1.operation LIKE '%KARTOU%'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [
+            "column AVG(T1.amount) is entirely NULL"
+          ],
+          "coverage": null
+        },
+        {
+          "question_id": 146,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT DISTINCT c.client_id FROM client c JOIN disp d ON c.client_id = d.client_id JOIN account a ON d.account_id = a.account_id JOIN card ca ON d.disp_id = ca.disp_id JOIN loan l ON a.account_id = l.account_id WHERE c.gender = 'F' AND ca.type = 'gold' AND l.status = 'A'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 147,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' AND T2.A3 = 'south Bohemia'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 148,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT DISTINCT T1.account_id FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A2 = 'Tabor' AND T1.frequency IN ('POPLATEK MESICNE', 'POPLATEK TYDNE', 'POPLATEK PO OBRATU')",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 149,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH avg_income AS ( SELECT T3.district_id, AVG(T2.amount) AS avg_income FROM trans AS T2 JOIN account AS T3 ON T2.account_id = T3.account_id JOIN district AS T4 ON T3.district_id = T4.district_id WHERE T2.type = 'PRIJEM' GROUP BY T3.district_id HAVING avg_income BETWEEN 8000 AND 9000 ) SELECT DISTINCT T1.type FROM disp AS T1 JOIN account AS T2 ON T1.account_id = T2.account_id JOIN district AS T3 ON T2.district_id = T3.district_id WHERE T1.type NOT IN ( SELECT T1.type FROM disp AS T1 JOIN account AS T2 ON T1.account_id = T2.account_id JOIN loan AS T3 ON T2.account_id = T3.account_id ) AND T3.district_id IN ( SELECT district_id FROM avg_income )",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [
+            "empty result"
+          ],
+          "coverage": null
+        },
+        {
+          "question_id": 150,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM trans AS T1 JOIN account AS T2 ON T1.account_id = T2.account_id JOIN district AS T3 ON T2.district_id = T3.district_id WHERE T3.A3 = 'north Bohemia' AND T1.bank = 'AB'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 152,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such table: crime",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT AVG(T1.crime_count) FROM ( SELECT T3.crime_count FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id INNER JOIN ( SELECT district_id, COUNT(*) AS crime_count FROM crime WHERE strftime('%Y', date) = '1995' GROUP BY district_id HAVING COUNT(*) > 4000 ) AS T3 ON T1.district_id = T3.district_id ) AS T1",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 153,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(*) FROM card WHERE type = 'classic'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 155,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN issued < '1998-01-01' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM card WHERE type = 'gold'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 157,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(*) FROM account AS T1 JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.account_id = 532 AND T2.A10 = 1995",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 160,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT a.account_id) FROM account a JOIN disp d ON a.account_id = d.account_id JOIN loan l ON a.account_id = l.account_id WHERE a.frequency = 'POPLATEK TYDNE' AND l.amount < 200000;",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 161,
+          "difficulty": "simple",
+          "correct": false,
+          "error": "no such column: T2.card_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.type FROM card AS T1 INNER JOIN disp AS T2 ON T1.card_id = T2.card_id WHERE T2.client_id = 13539 AND T1.type LIKE '%credit card%'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 162,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.A3 FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T2.client_id = 3541",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 163,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH loan_finished AS ( SELECT account_id FROM loan WHERE status = 'A' ) SELECT T1.district_id FROM district AS T1 JOIN account AS T2 ON T1.district_id = T2.district_id JOIN loan_finished AS T3 ON T2.account_id = T3.account_id GROUP BY T1.district_id ORDER BY COUNT(T2.account_id) DESC LIMIT 1;",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 165,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.trans_id, T1.date, T1.type, T1.operation, T1.amount, T1.balance, T1.k_symbol, T1.bank, T1.account FROM trans AS T1 JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T2.district_id = 5;",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 167,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT DISTINCT T1.client_id FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T3.type = 'junior' AND T3.issued > '1996-12-31'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 168,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN T1.gender = 'F' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id INNER JOIN district AS T4 ON T3.district_id = T4.district_id WHERE T4.A10 > 10000",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [
+            "column CAST(SUM(CASE WHEN T1.gender = 'F' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) is entirely NULL"
+          ],
+          "coverage": null
+        },
+        {
+          "question_id": 169,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH male_clients AS ( SELECT client_id FROM client WHERE gender = 'M' AND birth_date BETWEEN '1996-01-01' AND '1997-12-31' ), loan_amounts AS ( SELECT SUM(amount) AS total_amount, date FROM loan WHERE account_id IN ( SELECT account_id FROM disp WHERE client_id IN ( SELECT client_id FROM male_clients ) ) GROUP BY date ) SELECT AVG(total_amount) AS average_loan_amount FROM loan_amounts;",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [
+            "column average_loan_amount is entirely NULL"
+          ],
+          "coverage": null
+        },
+        {
+          "question_id": 170,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(*) FROM trans WHERE type = 'VYBER KARTOU' AND date > '1995-12-31'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 171,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT SUM(CASE WHEN A3 = 'east Bohemia' THEN 1 ELSE 0 END) - SUM(CASE WHEN A3 = 'north Bohemia' THEN 1 ELSE 0 END) AS difference FROM district WHERE A8 BETWEEN 19960101 AND 19961231",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [
+            "column difference is entirely NULL"
+          ],
+          "coverage": null
+        },
+        {
+          "question_id": 172,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT type, COUNT(*) FROM disp WHERE account_id BETWEEN 1 AND 10 GROUP BY type",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 173,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.date, T1.amount, T1.k_symbol FROM trans AS T1 JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T2.account_id = 3 AND T1.type = 'VYBER KARTOU' AND T1.k_symbol = 'SLUZBY'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [
+            "empty result"
+          ],
+          "coverage": null
+        },
+        {
+          "question_id": 174,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.birth_date FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id WHERE T2.disp_id = 130",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 176,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT SUM(CASE WHEN T1.status = 'A' THEN T1.amount ELSE 0 END) AS debt, SUM(CASE WHEN T1.status = 'A' AND T1.payments = 1 THEN 1 ELSE 0 END) AS payments_made FROM loan AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T2.client_id = 992",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 178,
+          "difficulty": "simple",
+          "correct": false,
+          "error": "no such column: T2.card_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.type FROM card AS T1 INNER JOIN disp AS T2 ON T1.card_id = T2.card_id WHERE T2.client_id = 9 AND T1.type LIKE '%credit%'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 180,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id JOIN account AS T3 ON T2.account_id = T3.account_id JOIN district AS T4 ON T3.district_id = T4.district_id WHERE T1.birth_date BETWEEN '1983-01-01' AND '1987-12-31' AND T4.A3 = 'east Bohemia'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 181,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id JOIN account AS T3 ON T2.account_id = T3.account_id JOIN loan AS T4 ON T3.account_id = T4.account_id WHERE T1.gender = 'F' ORDER BY T4.amount DESC LIMIT 3",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 182,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT c.client_id) FROM client c JOIN disp d ON c.client_id = d.client_id JOIN account a ON d.account_id = a.account_id JOIN trans t ON a.account_id = t.account_id WHERE c.gender = 'M' AND c.birth_date BETWEEN '1974-01-01' AND '1976-12-31' AND t.type = 'VYDAJ' AND t.amount > 4000",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 183,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(account_id) FROM account WHERE district_id IN (SELECT district_id FROM district WHERE A2 = 'Beroun') AND date > '1996-12-31'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 184,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT c.client_id) FROM client c JOIN disp d ON c.client_id = d.client_id JOIN card ca ON d.disp_id = ca.disp_id WHERE c.gender = 'F' AND ca.type = 'junior'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 186,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN T1.gender = 'M' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id WHERE T3.frequency = 'POPLATEK TYDNE'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 187,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT d.client_id) FROM disp d JOIN account a ON d.account_id = a.account_id WHERE a.frequency = 'POPLATEK TYDNE' AND d.type = 'OWNER'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 189,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: T3.salary",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id FROM account AS T1 JOIN disp AS T2 ON T1.account_id = T2.account_id JOIN client AS T3 ON T2.client_id = T3.client_id WHERE T3.gender = 'F' GROUP BY T1.account_id ORDER BY AVG(T3.salary) ASC LIMIT 1",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 191,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT l.account_id) FROM loan l JOIN account a ON l.account_id = a.account_id WHERE l.duration = 24 AND a.frequency = 'POPLATEK TYDNE'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 192,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: l.account_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH loan_balance AS ( SELECT loan_id, SUM(amount) AS total_amount FROM loan WHERE status = 'A' GROUP BY loan_id ), transaction_balance AS ( SELECT account_id, SUM(amount) AS total_amount FROM trans GROUP BY account_id ) SELECT AVG(l.total_amount) AS average_loan_amount FROM loan_balance l JOIN transaction_balance t ON l.account_id = t.account_id;",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        },
+        {
+          "question_id": 194,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id, julianday('now') - julianday(T1.birth_date) AS age FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T3.type = 'gold' AND T1.gender = 'F'",
+          "items_used": [],
+          "items_shown": [],
+          "warnings": [],
+          "coverage": null
+        }
+      ]
+    },
+    "docs": {
+      "summary": {
+        "n": 76,
+        "correct": 27,
+        "n_gold_error": 0,
+        "n_truncated": 0,
+        "ex": 0.35526315789473684,
+        "error_rate": 0.19736842105263158,
+        "mean_rules_used": 0.02631578947368421,
+        "n_warned": 6,
+        "mean_coverage": 0.7368421052631579,
+        "by_difficulty": {
+          "challenging": {
+            "n": 7,
+            "ex": 0.14285714285714285
+          },
+          "moderate": {
+            "n": 27,
+            "ex": 0.2222222222222222
+          },
+          "simple": {
+            "n": 42,
+            "ex": 0.47619047619047616
+          }
+        }
+      },
+      "questions": [
+        {
+          "question_id": 89,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: T3.client_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM trans AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T2.client_id = T3.client_id WHERE T1.operation = 'VYBER KARTOU' AND T3.A3 = 'east Bohemia'",
+          "items_used": [],
+          "items_shown": [
+            "doc:trans.balance",
+            "doc:trans.operation",
+            "doc:trans.type",
+            "doc:district.A3",
+            "doc:trans.trans_id",
+            "doc:trans.date",
+            "doc:card.issued",
+            "doc:district.A6"
+          ],
+          "warnings": [],
+          "coverage": 0.3333333333333333
+        },
+        {
+          "question_id": 90,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T1.district_id = T3.district_id WHERE T3.A3 = 'Prague' AND T2.type = 'OWNER'",
+          "items_used": [
+            "doc:district.A3",
+            "doc:disp.type"
+          ],
+          "items_shown": [
+            "doc:disp.type",
+            "doc:loan.status",
+            "doc:trans.k_symbol",
+            "doc:order.k_symbol",
+            "doc:district.A3",
+            "doc:trans.type",
+            "doc:trans.operation",
+            "doc:district.A5"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 91,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT AVG(A12) AS avg_unemployment_1995, AVG(A13) AS avg_unemployment_1996 FROM district",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A13",
+            "doc:district.A12",
+            "doc:district.A11",
+            "doc:district.A10",
+            "doc:district.A16",
+            "doc:district.A15",
+            "doc:order.account_to",
+            "doc:trans.bank"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 92,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(district_id) FROM district WHERE A11 > 6000 AND A11 < 10000;",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A11",
+            "doc:district.A8",
+            "doc:district.A6",
+            "doc:district.A16",
+            "doc:client.gender",
+            "doc:district.A14",
+            "doc:district.A7",
+            "doc:district.A15"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 93,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(client_id) FROM client WHERE gender = 'M' AND district_id IN ( SELECT district_id FROM district WHERE A3 = 'north Bohemia' ) AND district_id IN ( SELECT district_id FROM district WHERE A11 > 8000 )",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A11",
+            "doc:client.gender",
+            "doc:trans.operation",
+            "doc:disp.type",
+            "doc:district.A8",
+            "doc:card.issued",
+            "doc:loan.status",
+            "doc:account.date"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 94,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH female_clients AS ( SELECT client_id FROM client WHERE gender = 'F' ), oldest_female_clients AS ( SELECT client_id FROM female_clients WHERE birth_date = ( SELECT MIN(birth_date) FROM female_clients ) ), avg_salary AS ( SELECT AVG(A11) AS avg_salary FROM district WHERE district_id IN ( SELECT district_id FROM client WHERE client_id IN ( SELECT client_id FROM oldest_female_clients ) ) ) SELECT ( SELECT MAX(A11) FROM district ) - ( SELECT MIN(A11) FROM district ) AS salary_gap;",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A11",
+            "doc:client.gender",
+            "doc:account.account_id",
+            "doc:order.account_to",
+            "doc:loan.account_id",
+            "doc:trans.account",
+            "doc:account.date",
+            "doc:client.client_id"
+          ],
+          "warnings": [],
+          "coverage": 0.75
+        },
+        {
+          "question_id": 96,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT d.client_id) FROM disp d JOIN account a ON d.account_id = a.account_id WHERE a.frequency = 'POPLATEK TYDNE' AND d.type = 'OWNER'",
+          "items_used": [],
+          "items_shown": [
+            "doc:disp.type",
+            "doc:trans.k_symbol",
+            "doc:disp.account_id",
+            "doc:client.client_id",
+            "doc:disp.client_id",
+            "doc:trans.operation",
+            "doc:order.k_symbol",
+            "doc:card.issued"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 97,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id FROM disp AS T1 JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T1.type = 'DISPONENT'",
+          "items_used": [],
+          "items_shown": [
+            "doc:disp.client_id",
+            "doc:client.client_id",
+            "doc:trans.balance",
+            "doc:trans.trans_id",
+            "doc:loan.account_id",
+            "doc:disp.account_id",
+            "doc:loan.loan_id",
+            "doc:disp.disp_id"
+          ],
+          "warnings": [],
+          "coverage": 0.3333333333333333
+        },
+        {
+          "question_id": 98,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: amount",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH approved_loans AS ( SELECT account_id, MIN(amount) AS min_amount FROM loan WHERE date LIKE '1997%' GROUP BY account_id ) SELECT a.account_id, a.frequency FROM account a JOIN approved_loans al ON a.account_id = al.account_id WHERE al.min_amount = ( SELECT MIN(amount) FROM approved_loans ) AND a.frequency = 'POPLATEK TYDNE'",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.date",
+            "doc:loan.amount",
+            "doc:account.date",
+            "doc:card.issued",
+            "doc:loan.account_id",
+            "doc:disp.type",
+            "doc:loan.loan_id",
+            "doc:account.account_id"
+          ],
+          "warnings": [],
+          "coverage": 0.75
+        },
+        {
+          "question_id": 99,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH loan_accounts AS ( SELECT DISTINCT T1.account_id FROM loan AS T1 WHERE date < date('now','-12 months') ), high_amount_accounts AS ( SELECT T1.account_id, SUM(amount) AS total_amount FROM loan AS T1 JOIN loan_accounts AS T2 ON T1.account_id = T2.account_id GROUP BY T1.account_id ORDER BY total_amount DESC LIMIT 1 ) SELECT T1.account_id FROM account AS T1 JOIN high_amount_accounts AS T2 ON T1.account_id = T2.account_id WHERE date LIKE '1993%'",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.date",
+            "doc:account.date",
+            "doc:disp.type",
+            "doc:loan.amount",
+            "doc:loan.account_id",
+            "doc:card.issued",
+            "doc:loan.loan_id",
+            "doc:account.account_id"
+          ],
+          "warnings": [
+            "empty result"
+          ],
+          "coverage": 0.75
+        },
+        {
+          "question_id": 101,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT account_id FROM trans WHERE date LIKE '95%' ORDER BY date ASC LIMIT 1;",
+          "items_used": [],
+          "items_shown": [
+            "doc:account.date",
+            "doc:card.issued",
+            "doc:loan.date",
+            "doc:district.A12",
+            "doc:district.A15",
+            "doc:trans.date",
+            "doc:disp.type",
+            "doc:client.birth_date"
+          ],
+          "warnings": [
+            "empty result"
+          ],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 102,
+          "difficulty": "simple",
+          "correct": false,
+          "error": "no such column: T1.amount",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT DISTINCT T1.account_id FROM account AS T1 JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T1.date < '1997-01-01' AND T2.type = 'OWNER' AND T1.amount > 3000",
+          "items_used": [],
+          "items_shown": [
+            "doc:trans.amount",
+            "doc:account.date",
+            "doc:order.amount",
+            "doc:loan.amount",
+            "doc:loan.date",
+            "doc:disp.type",
+            "doc:trans.date",
+            "doc:account.account_id"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 103,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T3.issued = '940303'",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.issued",
+            "doc:client.client_id",
+            "doc:client.birth_date",
+            "doc:disp.client_id",
+            "doc:card.card_id",
+            "doc:client.gender",
+            "doc:client.district_id",
+            "doc:card.disp_id"
+          ],
+          "warnings": [
+            "empty result"
+          ],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 110,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.disp_id FROM card AS T1 JOIN disp AS T2 ON T1.disp_id = T2.disp_id JOIN trans AS T3 ON T2.client_id = T3.account_id WHERE T3.date = '1998-09-02' AND T3.amount = 5100",
+          "items_used": [],
+          "items_shown": [
+            "doc:client.client_id",
+            "doc:card.disp_id",
+            "doc:trans.trans_id",
+            "doc:loan.date",
+            "doc:card.issued",
+            "doc:disp.client_id",
+            "doc:trans.balance",
+            "doc:account.account_id"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 111,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(account_id) FROM account WHERE district_id = (SELECT district_id FROM district WHERE A2 = 'Litomerice') AND date LIKE '96%'",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A16",
+            "doc:district.A13",
+            "doc:account.date",
+            "doc:trans.operation",
+            "doc:card.issued",
+            "doc:loan.status",
+            "doc:trans.account_id",
+            "doc:disp.account_id"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 112,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.district_id FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id WHERE T1.gender = 'F' AND T1.birth_date = '1976-01-29'",
+          "items_used": [],
+          "items_shown": [
+            "doc:client.gender",
+            "doc:account.date",
+            "doc:loan.status",
+            "doc:client.client_id",
+            "doc:account.account_id",
+            "doc:client.district_id",
+            "doc:trans.account",
+            "doc:order.k_symbol"
+          ],
+          "warnings": [],
+          "coverage": 0.3333333333333333
+        },
+        {
+          "question_id": 113,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.birth_date FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id JOIN account AS T3 ON T2.account_id = T3.account_id JOIN loan AS T4 ON T3.account_id = T4.account_id WHERE T4.amount = 98832 AND T4.date = '1996-01-03'",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.status",
+            "doc:loan.date",
+            "doc:card.issued",
+            "doc:order.k_symbol",
+            "doc:district.A13",
+            "doc:district.A16",
+            "doc:trans.k_symbol",
+            "doc:loan.loan_id"
+          ],
+          "warnings": [],
+          "coverage": 0.25
+        },
+        {
+          "question_id": 115,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": "no such column: gender",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH south_bohemia AS ( SELECT district_id FROM district WHERE A3 = 'south Bohemia' ), clients_in_south_bohemia AS ( SELECT client_id FROM client WHERE district_id IN ( SELECT district_id FROM south_bohemia ) ), male_clients AS ( SELECT client_id FROM clients_in_south_bohemia WHERE gender = 'M' ) SELECT CAST(COUNT(male_clients.client_id) AS REAL) * 100 / COUNT(clients_in_south_bohemia.client_id) AS percentage_male_clients FROM clients_in_south_bohemia LEFT JOIN male_clients ON clients_in_south_bohemia.client_id = male_clients.client_id;",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.date",
+            "doc:card.issued",
+            "doc:account.date",
+            "doc:order.k_symbol",
+            "doc:loan.account_id",
+            "doc:client.client_id",
+            "doc:loan.loan_id",
+            "doc:trans.k_symbol"
+          ],
+          "warnings": [],
+          "coverage": 0.0
+        },
+        {
+          "question_id": 116,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH first_loan AS ( SELECT T1.account_id FROM loan AS T1 WHERE T1.date = '1993-07-05' ), account_balance AS ( SELECT T1.account_id, T1.date, T1.balance FROM trans AS T1 JOIN first_loan AS T2 ON T1.account_id = T2.account_id WHERE T1.date BETWEEN '1993-03-22' AND '1998-12-27' ) SELECT (MAX(balance) - MIN(balance)) * 100.0 / MIN(balance) AS increase_rate FROM account_balance;",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.date",
+            "doc:loan.account_id",
+            "doc:loan.status",
+            "doc:account.date",
+            "doc:loan.amount",
+            "doc:disp.type",
+            "doc:trans.k_symbol",
+            "doc:order.k_symbol"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 117,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN T1.status = 'A' THEN T1.amount ELSE 0 END) AS REAL) * 100 / SUM(T1.amount) FROM loan AS T1",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.date",
+            "doc:loan.amount",
+            "doc:loan.status",
+            "doc:loan.loan_id",
+            "doc:order.amount",
+            "doc:loan.account_id",
+            "doc:trans.amount",
+            "doc:order.account_to"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 118,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH loan_data AS ( SELECT loan_id, account_id, status FROM loan WHERE amount < 100000 ) SELECT CAST(SUM(CASE WHEN status = 'A' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS percentage FROM loan_data",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.date",
+            "doc:loan.status",
+            "doc:loan.amount",
+            "doc:loan.account_id",
+            "doc:disp.type",
+            "doc:loan.loan_id",
+            "doc:order.amount",
+            "doc:order.k_symbol"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 119,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: T2.issued",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id, T3.A3, T3.A7 FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T1.district_id = T3.district_id WHERE T1.date LIKE '1993%' AND T2.issued > T1.date",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.issued",
+            "doc:account.account_id",
+            "doc:district.A3",
+            "doc:district.A7",
+            "doc:district.A5",
+            "doc:district.A8",
+            "doc:district.A6",
+            "doc:trans.balance"
+          ],
+          "warnings": [],
+          "coverage": 0.6
+        },
+        {
+          "question_id": 120,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id, T1.frequency FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A3 = 'east Bohemia' AND T1.date BETWEEN '1995-01-01' AND '2000-12-31'",
+          "items_used": [],
+          "items_shown": [
+            "doc:account.frequency",
+            "doc:account.account_id",
+            "doc:loan.account_id",
+            "doc:account.date",
+            "doc:trans.account",
+            "doc:order.account_to",
+            "doc:disp.type",
+            "doc:trans.operation"
+          ],
+          "warnings": [],
+          "coverage": 0.75
+        },
+        {
+          "question_id": 121,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id, T1.date FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A2 = 'Prachatice'",
+          "items_used": [],
+          "items_shown": [
+            "doc:account.date",
+            "doc:account.account_id",
+            "doc:disp.account_id",
+            "doc:order.account_id",
+            "doc:loan.account_id",
+            "doc:trans.account",
+            "doc:account.district_id",
+            "doc:account.frequency"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 122,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.A3, T1.A5 FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id INNER JOIN loan AS T3 ON T2.account_id = T3.account_id WHERE T3.loan_id = 4990",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.loan_id",
+            "doc:loan.account_id",
+            "doc:district.A3",
+            "doc:order.k_symbol",
+            "doc:loan.status",
+            "doc:district.A5",
+            "doc:trans.k_symbol",
+            "doc:district.A7"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 124,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.loan_id, T3.A11, AVG(T3.A11) AS avg_salary FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T2.district_id = T3.district_id WHERE T1.duration = 60 GROUP BY T1.loan_id, T3.A11",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.duration",
+            "doc:district.A11",
+            "doc:loan.loan_id",
+            "doc:loan.account_id",
+            "doc:loan.date",
+            "doc:loan.status",
+            "doc:order.k_symbol",
+            "doc:trans.k_symbol"
+          ],
+          "warnings": [],
+          "coverage": 0.75
+        },
+        {
+          "question_id": 125,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": "no such column: T1.district_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH running_loans AS ( SELECT DISTINCT T1.district_id FROM loan AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN client AS T3 ON T2.client_id = T3.client_id WHERE T1.status = 'D' ), district_stats AS ( SELECT T1.district_id, T1.A12 AS unemployment_1995, T1.A13 AS unemployment_1996 FROM district AS T1 INNER JOIN running_loans AS T2 ON T1.district_id = T2.district_id ) SELECT T1.A2 AS district, T1.A3 AS state, (T2.unemployment_1996 - T2.unemployment_1995) AS unemployment_rate_increase FROM district AS T1 INNER JOIN district_stats AS T2 ON T1.district_id = T2.district_id;",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A12",
+            "doc:district.A13",
+            "doc:loan.status",
+            "doc:disp.type",
+            "doc:card.issued",
+            "doc:account.date",
+            "doc:district.A16",
+            "doc:client.client_id"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 127,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT account_id FROM account WHERE frequency = 'POPLATEK MESICNE'",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.payments",
+            "doc:account.account_id",
+            "doc:account.date",
+            "doc:trans.account",
+            "doc:loan.account_id",
+            "doc:account.frequency",
+            "doc:order.account_to",
+            "doc:account.district_id"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 128,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.district_id, COUNT(T2.client_id) AS female_count FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T2.gender = 'F' GROUP BY T1.district_id ORDER BY female_count DESC LIMIT 9;",
+          "items_used": [],
+          "items_shown": [
+            "doc:order.account_to",
+            "doc:loan.account_id",
+            "doc:account.date",
+            "doc:account.account_id",
+            "doc:order.bank_to",
+            "doc:order.order_id",
+            "doc:disp.type",
+            "doc:trans.account"
+          ],
+          "warnings": [],
+          "coverage": 0.0
+        },
+        {
+          "question_id": 129,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: T2.district_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH withdrawals AS ( SELECT T1.district_id, SUM(T2.amount) AS total_withdrawals FROM district AS T1 JOIN trans AS T2 ON T1.district_id = T2.district_id WHERE T2.type = 'VYDAJ' AND T2.date BETWEEN '1996-01-01' AND '1996-01-31' GROUP BY T1.district_id ) SELECT T1.A2, T1.A3, T1.A4, T1.A5, T1.A6, T1.A7, T1.A8, T1.A9, T1.A10, T1.A11, T1.A12, T1.A13, T1.A14, T1.A15, T1.A16, T2.total_withdrawals FROM district AS T1 JOIN withdrawals AS T2 ON T1.district_id = T2.district_id ORDER BY T2.total_withdrawals DESC LIMIT 10;",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.issued",
+            "doc:district.A16",
+            "doc:district.A13",
+            "doc:card.type",
+            "doc:card.card_id",
+            "doc:trans.type",
+            "doc:order.k_symbol",
+            "doc:trans.k_symbol"
+          ],
+          "warnings": [],
+          "coverage": 0.5
+        },
+        {
+          "question_id": 130,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT d.district_id) FROM district d JOIN client c ON d.district_id = c.district_id LEFT JOIN disp disp ON c.client_id = disp.client_id LEFT JOIN card card ON disp.disp_id = card.disp_id WHERE d.A3 = 'south Bohemia' AND card.card_id IS NULL;",
+          "items_used": [],
+          "items_shown": [
+            "doc:account.date",
+            "doc:card.issued",
+            "doc:trans.operation",
+            "doc:account.account_id",
+            "doc:trans.account",
+            "doc:card.type",
+            "doc:district.A9",
+            "doc:card.card_id"
+          ],
+          "warnings": [],
+          "coverage": 0.5
+        },
+        {
+          "question_id": 132,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT AVG(T1.amount) FROM loan AS T1 JOIN disp AS T2 ON T1.account_id = T2.account_id JOIN client AS T3 ON T2.client_id = T3.client_id WHERE T3.gender = 'M'",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.date",
+            "doc:loan.amount",
+            "doc:district.A11",
+            "doc:loan.loan_id",
+            "doc:client.gender",
+            "doc:loan.account_id",
+            "doc:order.amount",
+            "doc:trans.amount"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 134,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(account_id) FROM account WHERE district_id = ( SELECT district_id FROM district ORDER BY A16 DESC LIMIT 1 )",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A16",
+            "doc:district.A15",
+            "doc:account.date",
+            "doc:card.issued",
+            "doc:district.A13",
+            "doc:loan.account_id",
+            "doc:account.district_id",
+            "doc:client.client_id"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 135,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: T3.account_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM trans AS T1 JOIN disp AS T2 ON T1.account_id = T2.account_id JOIN card AS T3 ON T2.account_id = T3.account_id WHERE T1.operation = 'VYBER KARTOU' AND T1.balance < 0 AND T3.type = 'classic'",
+          "items_used": [],
+          "items_shown": [
+            "doc:trans.balance",
+            "doc:trans.operation",
+            "doc:card.card_id",
+            "doc:card.type",
+            "doc:card.issued",
+            "doc:loan.payments",
+            "doc:trans.type",
+            "doc:order.account_to"
+          ],
+          "warnings": [],
+          "coverage": 0.75
+        },
+        {
+          "question_id": 136,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T1.date BETWEEN '1995-01-01' AND '1997-12-31' AND T1.amount >= 250000 AND T2.frequency = 'POPLATEK MESICNE'",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.amount",
+            "doc:account.date",
+            "doc:loan.payments",
+            "doc:district.A12",
+            "doc:loan.date",
+            "doc:disp.type",
+            "doc:loan.account_id",
+            "doc:district.A15"
+          ],
+          "warnings": [],
+          "coverage": 0.75
+        },
+        {
+          "question_id": 137,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T2.district_id = 1 AND T1.status = 'C'",
+          "items_used": [],
+          "items_shown": [
+            "doc:account.district_id",
+            "doc:client.district_id",
+            "doc:district.district_id",
+            "doc:loan.status",
+            "doc:account.date",
+            "doc:disp.type",
+            "doc:trans.operation",
+            "doc:card.issued"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 139,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(*) FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T1.type = 'gold' AND T2.type = 'OWNER'",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.type",
+            "doc:disp.type",
+            "doc:trans.type",
+            "doc:card.disp_id",
+            "doc:card.card_id",
+            "doc:disp.disp_id",
+            "doc:trans.operation",
+            "doc:card.issued"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 140,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(account_id) FROM account WHERE district_id IN (SELECT district_id FROM district WHERE A2 = 'Pisek')",
+          "items_used": [],
+          "items_shown": [
+            "doc:account.date",
+            "doc:card.issued",
+            "doc:district.A6",
+            "doc:district.A5",
+            "doc:district.A7",
+            "doc:district.A9",
+            "doc:district.A8",
+            "doc:trans.operation"
+          ],
+          "warnings": [],
+          "coverage": 0.5
+        },
+        {
+          "question_id": 142,
+          "difficulty": "simple",
+          "correct": false,
+          "error": "near \"order\": syntax error",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH pisek_district AS ( SELECT district_id FROM district WHERE A2 = 'Pisek' ) SELECT DISTINCT o.account_id FROM order o JOIN account a ON o.account_id = a.account_id JOIN disp d ON a.account_id = d.account_id JOIN client c ON d.client_id = c.client_id JOIN pisek_district pd ON c.district_id = pd.district_id WHERE o.k_symbol = 'SIPO'",
+          "items_used": [],
+          "items_shown": [
+            "doc:order.k_symbol",
+            "doc:trans.k_symbol",
+            "doc:disp.type",
+            "doc:loan.status",
+            "doc:trans.type",
+            "doc:trans.operation",
+            "doc:card.issued",
+            "doc:account.date"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 143,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT DISTINCT T1.account_id FROM account AS T1 JOIN disp AS T2 ON T1.account_id = T2.account_id JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T3.type = 'gold'",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.type",
+            "doc:card.issued",
+            "doc:card.card_id",
+            "doc:disp.type",
+            "doc:trans.type",
+            "doc:trans.operation",
+            "doc:account.date",
+            "doc:account.account_id"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 144,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT AVG(T1.amount) FROM trans AS T1 JOIN disp AS T2 ON T1.account_id = T2.account_id JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T1.date BETWEEN '2021-01-01' AND '2021-12-31' AND T3.type = 'classic' AND T1.operation = 'VYBER KARTOU'",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.issued",
+            "doc:account.date",
+            "doc:trans.operation",
+            "doc:card.card_id",
+            "doc:card.type",
+            "doc:order.amount",
+            "doc:district.A11",
+            "doc:loan.amount"
+          ],
+          "warnings": [
+            "column AVG(T1.amount) is entirely NULL"
+          ],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 146,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT DISTINCT c.client_id FROM client c JOIN disp d ON c.client_id = d.client_id JOIN account a ON d.account_id = a.account_id JOIN card ca ON d.disp_id = ca.disp_id JOIN loan l ON a.account_id = l.account_id WHERE c.gender = 'F' AND ca.type = 'gold' AND l.status = 'A'",
+          "items_used": [],
+          "items_shown": [
+            "doc:disp.type",
+            "doc:client.gender",
+            "doc:account.account_id",
+            "doc:account.date",
+            "doc:loan.account_id",
+            "doc:trans.account",
+            "doc:card.issued",
+            "doc:order.account_to"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 147,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.client_id) FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id JOIN account AS T3 ON T2.account_id = T3.account_id JOIN district AS T4 ON T3.district_id = T4.district_id WHERE T1.gender = 'F' AND T4.A3 = 'south Bohemia'",
+          "items_used": [],
+          "items_shown": [
+            "doc:client.gender",
+            "doc:account.date",
+            "doc:card.issued",
+            "doc:district.A3",
+            "doc:trans.operation",
+            "doc:district.A5",
+            "doc:district.A8",
+            "doc:district.A6"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 148,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT DISTINCT T1.account_id FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A2 = 'Tabor' AND T1.frequency IN ('POPLATEK MESICNE', 'POPLATEK TYDNE', 'POPLATEK PO OBRATU')",
+          "items_used": [],
+          "items_shown": [
+            "doc:disp.type",
+            "doc:loan.date",
+            "doc:order.k_symbol",
+            "doc:trans.k_symbol",
+            "doc:loan.status",
+            "doc:trans.type",
+            "doc:loan.account_id",
+            "doc:district.A5"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 149,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": "no such column: T2.salary",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH eligible_accounts AS ( SELECT DISTINCT T1.account_id FROM disp AS T1 JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T1.type != 'OWNER' ), high_income_districts AS ( SELECT T1.district_id FROM district AS T1 JOIN client AS T2 ON T1.district_id = T2.district_id GROUP BY T1.district_id HAVING AVG(T2.salary) BETWEEN 8000 AND 9000 ) SELECT T1.type, AVG(T2.salary) AS avg_income FROM disp AS T1 JOIN client AS T2 ON T1.client_id = T2.client_id WHERE T1.account_id NOT IN ( SELECT account_id FROM eligible_accounts ) AND T2.district_id IN ( SELECT district_id FROM high_income_districts ) GROUP BY T1.type",
+          "items_used": [],
+          "items_shown": [
+            "doc:account.date",
+            "doc:loan.date",
+            "doc:disp.type",
+            "doc:account.account_id",
+            "doc:loan.account_id",
+            "doc:account.frequency",
+            "doc:trans.account",
+            "doc:order.account_to"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 150,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM trans AS T1 JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T2.district_id IN ( SELECT district_id FROM district WHERE A3 = 'north Bohemia' ) AND T1.bank = 'AB'",
+          "items_used": [],
+          "items_shown": [
+            "doc:trans.bank",
+            "doc:trans.operation",
+            "doc:order.account_to",
+            "doc:trans.account",
+            "doc:order.bank_to",
+            "doc:trans.type",
+            "doc:account.date",
+            "doc:loan.status"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 152,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH high_crime_districts AS ( SELECT district_id FROM district WHERE A15 > 4000 ), recent_accounts AS ( SELECT account_id FROM account WHERE date LIKE '97%' ) SELECT AVG(A15) FROM district WHERE district_id IN ( SELECT district_id FROM high_crime_districts ) AND district_id IN ( SELECT district_id FROM recent_accounts )",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A15",
+            "doc:district.A16",
+            "doc:account.date",
+            "doc:loan.account_id",
+            "doc:card.issued",
+            "doc:order.account_to",
+            "doc:loan.loan_id",
+            "doc:client.client_id"
+          ],
+          "warnings": [
+            "column AVG(A15) is entirely NULL"
+          ],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 153,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(*) FROM card WHERE type = 'classic'",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.status",
+            "doc:trans.k_symbol",
+            "doc:order.k_symbol",
+            "doc:card.type",
+            "doc:loan.loan_id",
+            "doc:loan.duration",
+            "doc:trans.type",
+            "doc:loan.account_id"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 155,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN issued < '19980101' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM card WHERE type = 'gold'",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.issued",
+            "doc:card.type",
+            "doc:disp.type",
+            "doc:trans.operation",
+            "doc:card.card_id",
+            "doc:district.A13",
+            "doc:card.disp_id",
+            "doc:district.A9"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 157,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.A15 FROM district AS T1 JOIN account AS T2 ON T1.district_id = T2.district_id WHERE T2.account_id = 532",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A15",
+            "doc:district.A16",
+            "doc:account.date",
+            "doc:loan.account_id",
+            "doc:account.account_id",
+            "doc:card.issued",
+            "doc:district.A12",
+            "doc:loan.loan_id"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 160,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T1.frequency = 'POPLATEK TYDNE' AND T3.amount < 200000",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.account_id",
+            "doc:loan.loan_id",
+            "doc:loan.date",
+            "doc:loan.status",
+            "doc:disp.type",
+            "doc:loan.duration",
+            "doc:loan.amount",
+            "doc:loan.payments"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 161,
+          "difficulty": "simple",
+          "correct": false,
+          "error": "no such column: T2.card_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.type FROM card AS T1 JOIN disp AS T2 ON T1.card_id = T2.card_id WHERE T2.client_id = 13539",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.type",
+            "doc:card.card_id",
+            "doc:card.issued",
+            "doc:client.client_id",
+            "doc:card.disp_id",
+            "doc:trans.type",
+            "doc:account.account_id",
+            "doc:loan.account_id"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 162,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.A3 FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T2.client_id = 3541",
+          "items_used": [],
+          "items_shown": [
+            "doc:client.client_id",
+            "doc:loan.date",
+            "doc:account.account_id",
+            "doc:loan.account_id",
+            "doc:loan.loan_id",
+            "doc:disp.client_id",
+            "doc:client.district_id",
+            "doc:card.issued"
+          ],
+          "warnings": [],
+          "coverage": 0.0
+        },
+        {
+          "question_id": 163,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.district_id FROM district AS T1 JOIN account AS T2 ON T1.district_id = T2.district_id JOIN loan AS T3 ON T2.account_id = T3.account_id WHERE T3.status = 'A' GROUP BY T1.district_id ORDER BY COUNT(T3.loan_id) DESC LIMIT 1",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.status",
+            "doc:district.A5",
+            "doc:district.A8",
+            "doc:district.A7",
+            "doc:district.A6",
+            "doc:loan.account_id",
+            "doc:district.A15",
+            "doc:district.A16"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 165,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.trans_id, T1.date, T1.type, T1.operation, T1.amount, T1.balance, T1.k_symbol, T1.bank, T1.account FROM trans AS T1 JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T2.district_id = 5",
+          "items_used": [],
+          "items_shown": [
+            "doc:trans.operation",
+            "doc:district.A5",
+            "doc:district.A9",
+            "doc:district.A6",
+            "doc:district.A4",
+            "doc:district.A2",
+            "doc:account.date",
+            "doc:district.A3"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 167,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T3.type = 'junior' AND T3.issued > '1996'",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.issued",
+            "doc:card.type",
+            "doc:district.A16",
+            "doc:district.A13",
+            "doc:card.card_id",
+            "doc:trans.balance",
+            "doc:client.client_id",
+            "doc:trans.type"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 168,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN T1.gender = 'F' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id INNER JOIN district AS T4 ON T3.district_id = T4.district_id WHERE T4.A11 > 10000",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A11",
+            "doc:district.A8",
+            "doc:district.A5",
+            "doc:district.A6",
+            "doc:account.date",
+            "doc:district.A7",
+            "doc:card.issued",
+            "doc:district.A10"
+          ],
+          "warnings": [],
+          "coverage": 0.5
+        },
+        {
+          "question_id": 169,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": "no such column: client_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH male_clients AS ( SELECT client_id FROM client WHERE gender = 'M' ), loans_1996 AS ( SELECT SUM(amount) AS total_amount FROM loan WHERE date BETWEEN '1996-01-01' AND '1996-12-31' AND client_id IN ( SELECT client_id FROM male_clients ) ), loans_1997 AS ( SELECT SUM(amount) AS total_amount FROM loan WHERE date BETWEEN '1997-01-01' AND '1997-12-31' AND client_id IN ( SELECT client_id FROM male_clients ) ) SELECT ( ( SELECT total_amount FROM loans_1997 ) - ( SELECT total_amount FROM loans_1996 ) ) / ( SELECT total_amount FROM loans_1996 ) AS growth_rate;",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A13",
+            "doc:client.gender",
+            "doc:loan.status",
+            "doc:disp.type",
+            "doc:client.client_id",
+            "doc:loan.amount",
+            "doc:order.k_symbol",
+            "doc:district.A16"
+          ],
+          "warnings": [],
+          "coverage": 0.8
+        },
+        {
+          "question_id": 170,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(*) FROM trans WHERE operation = 'VYBER KARTOU' AND date > '1995-12-31'",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.type",
+            "doc:card.card_id",
+            "doc:card.issued",
+            "doc:district.A12",
+            "doc:district.A15",
+            "doc:trans.balance",
+            "doc:trans.operation",
+            "doc:card.disp_id"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 171,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT SUM(CASE WHEN A3 = 'east Bohemia' THEN A16 ELSE 0 END) - SUM(CASE WHEN A3 = 'north Bohemia' THEN A16 ELSE 0 END) AS crime_difference FROM district",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A16",
+            "doc:district.A15",
+            "doc:account.date",
+            "doc:card.issued",
+            "doc:trans.operation",
+            "doc:district.A13",
+            "doc:client.client_id",
+            "doc:loan.account_id"
+          ],
+          "warnings": [],
+          "coverage": 0.5
+        },
+        {
+          "question_id": 172,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT type, COUNT(*) FROM disp WHERE account_id BETWEEN 1 AND 10 GROUP BY type",
+          "items_used": [],
+          "items_shown": [
+            "doc:disp.type",
+            "doc:disp.account_id",
+            "doc:order.account_id",
+            "doc:loan.account_id",
+            "doc:account.account_id",
+            "doc:trans.account",
+            "doc:account.date",
+            "doc:account.frequency"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 173,
+          "difficulty": "challenging",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.frequency, T2.k_symbol FROM account AS T1 JOIN trans AS T2 ON T1.account_id = T2.account_id WHERE T1.account_id = 3 AND T2.amount = 3539",
+          "items_used": [],
+          "items_shown": [
+            "doc:account.date",
+            "doc:account.account_id",
+            "doc:loan.account_id",
+            "doc:trans.account",
+            "doc:disp.account_id",
+            "doc:order.account_id",
+            "doc:account.frequency",
+            "doc:order.account_to"
+          ],
+          "warnings": [
+            "13 rows but only 1 distinct: a join may be fanning out"
+          ],
+          "coverage": 0.5
+        },
+        {
+          "question_id": 174,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.birth_date FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id WHERE T2.account_id = 130 AND T2.type = 'OWNER'",
+          "items_used": [],
+          "items_shown": [
+            "doc:disp.account_id",
+            "doc:order.account_id",
+            "doc:disp.type",
+            "doc:loan.account_id",
+            "doc:account.account_id",
+            "doc:trans.account",
+            "doc:account.date",
+            "doc:account.district_id"
+          ],
+          "warnings": [],
+          "coverage": 0.5
+        },
+        {
+          "question_id": 176,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT SUM(CASE WHEN T1.status = 'D' THEN T1.amount ELSE 0 END) AS debt_amount, T1.status AS payment_status FROM loan AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T2.client_id = 992",
+          "items_used": [],
+          "items_shown": [
+            "doc:client.client_id",
+            "doc:loan.date",
+            "doc:disp.client_id",
+            "doc:loan.payments",
+            "doc:client.birth_date",
+            "doc:client.gender",
+            "doc:client.district_id",
+            "doc:loan.status"
+          ],
+          "warnings": [],
+          "coverage": 0.3333333333333333
+        },
+        {
+          "question_id": 178,
+          "difficulty": "simple",
+          "correct": false,
+          "error": "no such column: T2.card_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.type FROM card AS T1 JOIN disp AS T2 ON T1.card_id = T2.card_id WHERE T2.client_id = 9",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.card_id",
+            "doc:card.type",
+            "doc:card.issued",
+            "doc:client.client_id",
+            "doc:disp.client_id",
+            "doc:trans.operation",
+            "doc:client.birth_date",
+            "doc:client.gender"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 180,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT c.client_id, c.gender, c.birth_date, d.A3 AS branch_location FROM client c JOIN disp d ON c.client_id = d.client_id JOIN account a ON d.account_id = a.account_id JOIN district d ON a.district_id = d.district_id WHERE c.birth_date BETWEEN '1983-01-01' AND '1987-12-31' AND d.A3 = 'east Bohemia'",
+          "items_used": [],
+          "items_shown": [
+            "doc:account.district_id",
+            "doc:account.date",
+            "doc:client.district_id",
+            "doc:district.district_id",
+            "doc:account.account_id",
+            "doc:loan.status",
+            "doc:loan.date",
+            "doc:trans.account"
+          ],
+          "warnings": [],
+          "coverage": 0.3333333333333333
+        },
+        {
+          "question_id": 181,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id JOIN account AS T3 ON T2.account_id = T3.account_id JOIN loan AS T4 ON T3.account_id = T4.account_id WHERE T1.gender = 'F' ORDER BY T4.amount DESC LIMIT 3",
+          "items_used": [],
+          "items_shown": [
+            "doc:disp.type",
+            "doc:loan.loan_id",
+            "doc:loan.account_id",
+            "doc:card.issued",
+            "doc:account.account_id",
+            "doc:account.date",
+            "doc:client.gender",
+            "doc:loan.date"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 182,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT c.client_id) FROM client c JOIN disp d ON c.client_id = d.client_id JOIN account a ON d.account_id = a.account_id JOIN trans t ON a.account_id = t.account_id WHERE c.gender = 'M' AND c.birth_date BETWEEN '1974-01-01' AND '1976-12-31' AND t.amount > 4000 AND t.k_symbol = 'SIPO'",
+          "items_used": [],
+          "items_shown": [
+            "doc:order.k_symbol",
+            "doc:client.gender",
+            "doc:trans.k_symbol",
+            "doc:loan.status",
+            "doc:disp.type",
+            "doc:card.issued",
+            "doc:trans.operation",
+            "doc:account.date"
+          ],
+          "warnings": [],
+          "coverage": 0.6
+        },
+        {
+          "question_id": 183,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(account_id) FROM account WHERE district_id IN (SELECT district_id FROM district WHERE A2 = 'Beroun') AND date > '19961231'",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A13",
+            "doc:district.A16",
+            "doc:trans.balance",
+            "doc:trans.operation",
+            "doc:account.date",
+            "doc:card.issued",
+            "doc:loan.status",
+            "doc:trans.account_id"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 184,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT c.client_id) FROM client c JOIN disp d ON c.client_id = d.client_id JOIN card ca ON d.disp_id = ca.disp_id WHERE c.gender = 'F' AND ca.type = 'junior'",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.type",
+            "doc:card.card_id",
+            "doc:card.issued",
+            "doc:client.gender",
+            "doc:trans.operation",
+            "doc:card.disp_id",
+            "doc:trans.type",
+            "doc:disp.type"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 186,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN T1.gender = 'M' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id WHERE T2.type = 'OWNER' AND T1.gender = 'M'",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.issued",
+            "doc:client.gender",
+            "doc:disp.type",
+            "doc:trans.k_symbol",
+            "doc:loan.status",
+            "doc:order.k_symbol",
+            "doc:trans.type",
+            "doc:trans.operation"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 187,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.client_id) FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id WHERE T3.frequency = 'POPLATEK TYDNE' AND T2.type = 'OWNER'",
+          "items_used": [],
+          "items_shown": [
+            "doc:disp.type",
+            "doc:trans.k_symbol",
+            "doc:client.client_id",
+            "doc:disp.client_id",
+            "doc:client.district_id",
+            "doc:client.birth_date",
+            "doc:disp.account_id",
+            "doc:client.gender"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 189,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "misuse of aggregate: MIN()",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH female_clients AS ( SELECT client_id FROM client WHERE gender = 'F' ), oldest_female_clients AS ( SELECT client_id FROM female_clients WHERE birth_date = ( SELECT MIN(birth_date) FROM female_clients ) ), avg_salary AS ( SELECT client_id, AVG(A11) AS avg_salary FROM client JOIN district ON client.district_id = district.district_id WHERE client_id IN ( SELECT client_id FROM oldest_female_clients ) GROUP BY client_id ) SELECT client_id FROM avg_salary WHERE avg_salary = ( SELECT MIN(avg_salary) FROM avg_salary )",
+          "items_used": [],
+          "items_shown": [
+            "doc:district.A11",
+            "doc:client.gender",
+            "doc:account.account_id",
+            "doc:trans.account",
+            "doc:disp.type",
+            "doc:account.date",
+            "doc:loan.account_id",
+            "doc:order.account_to"
+          ],
+          "warnings": [],
+          "coverage": 0.75
+        },
+        {
+          "question_id": 191,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT l.account_id) FROM loan l JOIN account a ON l.account_id = a.account_id WHERE l.duration = 24 AND a.frequency = 'POPLATEK TYDNE'",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.duration",
+            "doc:trans.k_symbol",
+            "doc:order.k_symbol",
+            "doc:loan.status",
+            "doc:loan.date",
+            "doc:loan.account_id",
+            "doc:loan.amount",
+            "doc:loan.payments"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 192,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: running_loans.date",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH running_loans AS ( SELECT loan_id, account_id, amount FROM loan WHERE status = 'C' ), recent_transactions AS ( SELECT account_id, MAX(date) AS last_transaction_date FROM trans GROUP BY account_id ) SELECT AVG(running_loans.amount) AS average_loan_amount FROM running_loans JOIN recent_transactions ON running_loans.account_id = recent_transactions.account_id WHERE running_loans.date <= recent_transactions.last_transaction_date",
+          "items_used": [],
+          "items_shown": [
+            "doc:loan.status",
+            "doc:loan.date",
+            "doc:loan.amount",
+            "doc:trans.balance",
+            "doc:trans.k_symbol",
+            "doc:loan.loan_id",
+            "doc:loan.account_id",
+            "doc:order.amount"
+          ],
+          "warnings": [],
+          "coverage": 0.75
+        },
+        {
+          "question_id": 194,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id, julianday('now') - julianday(T1.birth_date) AS age FROM client AS T1 JOIN disp AS T2 ON T1.client_id = T2.client_id JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T3.type = 'gold'",
+          "items_used": [],
+          "items_shown": [
+            "doc:card.type",
+            "doc:card.issued",
+            "doc:card.card_id",
+            "doc:loan.date",
+            "doc:client.client_id",
+            "doc:disp.type",
+            "doc:trans.k_symbol",
+            "doc:loan.loan_id"
+          ],
+          "warnings": [],
+          "coverage": 0.5
+        }
+      ]
+    },
+    "memory": {
+      "summary": {
+        "n": 76,
+        "correct": 42,
+        "n_gold_error": 0,
+        "n_truncated": 0,
+        "ex": 0.5526315789473685,
+        "error_rate": 0.11842105263157894,
+        "mean_rules_used": 1.6842105263157894,
+        "n_warned": 4,
+        "mean_coverage": 0.9743421052631579,
+        "by_difficulty": {
+          "challenging": {
+            "n": 7,
+            "ex": 0.0
+          },
+          "moderate": {
+            "n": 27,
+            "ex": 0.5925925925925926
+          },
+          "simple": {
+            "n": 42,
+            "ex": 0.6190476190476191
+          }
+        }
+      },
+      "questions": [
+        {
+          "question_id": 89,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T1.district_id = T3.district_id WHERE T2.type = 'OWNER' AND T1.frequency = 'POPLATEK PO OBRATU' AND T3.A3 = 'east Bohemia'",
+          "items_used": [
+            "fin-002",
+            "fin-037"
+          ],
+          "items_shown": [
+            "fin-014",
+            "fin-002",
+            "fin-039",
+            "fin-037",
+            "fin-025",
+            "fin-032",
+            "fin-038",
+            "fin-033"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 90,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A3 = 'Prague'",
+          "items_used": [
+            "fin-002"
+          ],
+          "items_shown": [
+            "fin-002",
+            "fin-038",
+            "fin-033",
+            "fin-039",
+            "fin-025",
+            "fin-037",
+            "fin-032",
+            "fin-020"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 91,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT AVG(A12) AS avg_unemp_1995, AVG(A13) AS avg_unemp_1996 FROM district",
+          "items_used": [
+            "fin-009",
+            "fin-008"
+          ],
+          "items_shown": [
+            "fin-027",
+            "fin-009",
+            "fin-035",
+            "fin-008",
+            "fin-011",
+            "fin-006",
+            "fin-028",
+            "fin-036"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 92,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(district_id) FROM district WHERE A11 > 6000 AND A11 < 10000",
+          "items_used": [
+            "fin-007"
+          ],
+          "items_shown": [
+            "fin-007",
+            "fin-001",
+            "fin-019",
+            "fin-004",
+            "fin-036",
+            "fin-035",
+            "fin-028",
+            "fin-038"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 93,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'M' AND T2.A3 = 'north Bohemia' AND T2.A11 > 8000",
+          "items_used": [
+            "fin-002",
+            "fin-007",
+            "fin-019"
+          ],
+          "items_shown": [
+            "fin-007",
+            "fin-026",
+            "fin-002",
+            "fin-019",
+            "fin-039",
+            "fin-038",
+            "fin-025",
+            "fin-036"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 94,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": "no such column: T1.account_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id, AVG(T1.A11) - ( SELECT AVG(A11) FROM district ) AS salary_gap FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T2.gender = 'F' ORDER BY T2.birth_date ASC LIMIT 1",
+          "items_used": [
+            "fin-007",
+            "fin-019",
+            "fin-023",
+            "fin-025"
+          ],
+          "items_shown": [
+            "fin-007",
+            "fin-026",
+            "fin-019",
+            "fin-023",
+            "fin-028",
+            "fin-036",
+            "fin-038",
+            "fin-025"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 96,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T2.type = 'OWNER' AND T1.frequency = 'POPLATEK TYDNE'",
+          "items_used": [
+            "fin-014",
+            "fin-020"
+          ],
+          "items_shown": [
+            "fin-014",
+            "fin-026",
+            "fin-020",
+            "fin-037",
+            "fin-038",
+            "fin-039",
+            "fin-025",
+            "fin-032"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 97,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id WHERE T2.type = 'DISPONENT' AND T3.frequency = 'POPLATEK PO OBRATU'",
+          "items_used": [
+            "fin-020",
+            "fin-037"
+          ],
+          "items_shown": [
+            "fin-014",
+            "fin-020",
+            "fin-026",
+            "fin-037",
+            "fin-033",
+            "fin-025",
+            "fin-029",
+            "fin-031"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 98,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id WHERE STRFTIME('%Y', T2.date) = '1997' AND T1.frequency = 'POPLATEK TYDNE' ORDER BY T2.amount ASC LIMIT 1",
+          "items_used": [
+            "fin-022",
+            "fin-024"
+          ],
+          "items_shown": [
+            "fin-014",
+            "fin-024",
+            "fin-022",
+            "fin-037",
+            "fin-038",
+            "fin-040",
+            "fin-033",
+            "fin-035"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 99,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id WHERE T2.duration > 12 AND STRFTIME('%Y', T1.date) = '1993' ORDER BY T2.amount DESC LIMIT 1",
+          "items_used": [
+            "fin-024",
+            "fin-022"
+          ],
+          "items_shown": [
+            "fin-024",
+            "fin-022",
+            "fin-033",
+            "fin-035",
+            "fin-038",
+            "fin-040",
+            "fin-037",
+            "fin-020"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 101,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id FROM trans AS T1 WHERE STRFTIME('%Y', T1.date) = '1995' ORDER BY T1.date ASC LIMIT 1",
+          "items_used": [],
+          "items_shown": [
+            "fin-022",
+            "fin-033",
+            "fin-011",
+            "fin-035",
+            "fin-008",
+            "fin-038",
+            "fin-025",
+            "fin-037"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 102,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T1.date < '1997-12-31' AND T2.type = 'OWNER'",
+          "items_used": [
+            "fin-022"
+          ],
+          "items_shown": [
+            "fin-024",
+            "fin-022",
+            "fin-025",
+            "fin-033",
+            "fin-040",
+            "fin-036",
+            "fin-037",
+            "fin-029"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 103,
+          "difficulty": "simple",
+          "correct": false,
+          "error": "no such column: T1.client_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T1.issued = '1994-03-03'",
+          "items_used": [],
+          "items_shown": [
+            "fin-026",
+            "fin-033",
+            "fin-030",
+            "fin-022",
+            "fin-021",
+            "fin-025",
+            "fin-029",
+            "fin-019"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 110,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T3.disp_id FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN disp AS T3 ON T2.account_id = T3.account_id WHERE T1.date = '1998-09-02' AND T1.amount = 5100",
+          "items_used": [],
+          "items_shown": [
+            "fin-020",
+            "fin-026",
+            "fin-024",
+            "fin-033",
+            "fin-022",
+            "fin-036",
+            "fin-040",
+            "fin-031"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 111,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A2 = 'Litomerice' AND STRFTIME('%Y', T1.date) = '1996'",
+          "items_used": [
+            "fin-022",
+            "fin-025"
+          ],
+          "items_shown": [
+            "fin-022",
+            "fin-032",
+            "fin-039",
+            "fin-025",
+            "fin-037",
+            "fin-011",
+            "fin-033",
+            "fin-009"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 112,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T2.A2 FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' AND T1.birth_date = '1976-01-29' ORDER BY T1.client_id ASC LIMIT 1",
+          "items_used": [
+            "fin-019",
+            "fin-022"
+          ],
+          "items_shown": [
+            "fin-001",
+            "fin-026",
+            "fin-019",
+            "fin-023",
+            "fin-022",
+            "fin-033",
+            "fin-025",
+            "fin-032"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 113,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T4.birth_date FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN disp AS T3 ON T2.account_id = T3.account_id INNER JOIN client AS T4 ON T3.client_id = T4.client_id WHERE T1.amount = 98832 AND T1.date LIKE '1996-01-03%'",
+          "items_used": [
+            "fin-011",
+            "fin-031"
+          ],
+          "items_shown": [
+            "fin-026",
+            "fin-024",
+            "fin-033",
+            "fin-011",
+            "fin-009",
+            "fin-040",
+            "fin-031",
+            "fin-035"
+          ],
+          "warnings": [],
+          "coverage": 0.75
+        },
+        {
+          "question_id": 115,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN T2.gender = 'M' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.client_id) FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T1.A3 = 'south Bohemia' ORDER BY CAST(T1.A4 AS INTEGER) DESC LIMIT 1",
+          "items_used": [
+            "fin-003",
+            "fin-027"
+          ],
+          "items_shown": [
+            "fin-003",
+            "fin-027",
+            "fin-002",
+            "fin-026",
+            "fin-019",
+            "fin-025",
+            "fin-038",
+            "fin-039"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 116,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT (T4.balance - T5.balance) * 100.0 / T5.balance AS increase_rate FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN disp AS T3 ON T2.account_id = T3.account_id INNER JOIN trans AS T4 ON T2.account_id = T4.account_id INNER JOIN trans AS T5 ON T2.account_id = T5.account_id WHERE T3.type = 'OWNER' AND T1.date = '1993-07-05' AND T4.date = '1993-03-22' AND T5.date = '1998-12-27'",
+          "items_used": [
+            "fin-022",
+            "fin-025",
+            "fin-031"
+          ],
+          "items_shown": [
+            "fin-024",
+            "fin-026",
+            "fin-027",
+            "fin-033",
+            "fin-022",
+            "fin-025",
+            "fin-040",
+            "fin-031"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 117,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: T3.status",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN T3.status = 'A' THEN T2.amount ELSE 0 END) AS REAL) * 100 / SUM(T2.amount) FROM loan AS T2 INNER JOIN account AS T3 ON T2.account_id = T3.account_id",
+          "items_used": [],
+          "items_shown": [
+            "fin-024",
+            "fin-027",
+            "fin-012",
+            "fin-040",
+            "fin-038",
+            "fin-034",
+            "fin-020",
+            "fin-018"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 118,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN T3.status = 'C' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.account_id) FROM account AS T1 INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T3.amount < 100000",
+          "items_used": [
+            "fin-012"
+          ],
+          "items_shown": [
+            "fin-024",
+            "fin-027",
+            "fin-036",
+            "fin-012",
+            "fin-040",
+            "fin-038",
+            "fin-013",
+            "fin-034"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 119,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id, T3.A2, T3.A3 FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T1.district_id = T3.district_id WHERE T1.frequency = 'POPLATEK PO OBRATU' AND STRFTIME('%Y', T1.date) = '1993'",
+          "items_used": [
+            "fin-014",
+            "fin-001",
+            "fin-002"
+          ],
+          "items_shown": [
+            "fin-001",
+            "fin-014",
+            "fin-002",
+            "fin-037",
+            "fin-022",
+            "fin-033",
+            "fin-035",
+            "fin-025"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 120,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id, T1.frequency FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE STRFTIME('%Y', T1.date) BETWEEN '1995' AND '2000' AND T2.A3 = 'east Bohemia'",
+          "items_used": [],
+          "items_shown": [
+            "fin-020",
+            "fin-002",
+            "fin-014",
+            "fin-022",
+            "fin-039",
+            "fin-025",
+            "fin-037",
+            "fin-033"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 121,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id, T1.date FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A3 = 'Prachatice'",
+          "items_used": [
+            "fin-025"
+          ],
+          "items_shown": [
+            "fin-022",
+            "fin-033",
+            "fin-025",
+            "fin-030",
+            "fin-029",
+            "fin-031",
+            "fin-023",
+            "fin-020"
+          ],
+          "warnings": [
+            "empty result"
+          ],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 122,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T2.A2, T2.A3 FROM loan AS T1 INNER JOIN account AS T3 ON T1.account_id = T3.account_id INNER JOIN district AS T2 ON T3.district_id = T2.district_id WHERE T1.loan_id = 4990",
+          "items_used": [
+            "fin-028",
+            "fin-031"
+          ],
+          "items_shown": [
+            "fin-001",
+            "fin-002",
+            "fin-033",
+            "fin-034",
+            "fin-028",
+            "fin-031",
+            "fin-024",
+            "fin-009"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 124,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T3.loan_id, T2.A2, T2.A11 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T3.duration = 60",
+          "items_used": [
+            "fin-007",
+            "fin-001",
+            "fin-024",
+            "fin-028"
+          ],
+          "items_shown": [
+            "fin-007",
+            "fin-001",
+            "fin-024",
+            "fin-022",
+            "fin-028",
+            "fin-034",
+            "fin-035",
+            "fin-012"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 125,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": "no such column: T2.district_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "WITH running_loans AS ( SELECT T1.district_id, T1.A12, T1.A13 FROM district AS T1 INNER JOIN loan AS T2 ON T1.district_id = T2.district_id WHERE T2.status = 'D' ) SELECT district_id, A12, A13, (CAST(A13 AS REAL) - A12) AS unemployment_rate_increase FROM running_loans ORDER BY unemployment_rate_increase DESC LIMIT 1",
+          "items_used": [
+            "fin-008",
+            "fin-009",
+            "fin-026"
+          ],
+          "items_shown": [
+            "fin-008",
+            "fin-009",
+            "fin-027",
+            "fin-001",
+            "fin-012",
+            "fin-026",
+            "fin-022",
+            "fin-035"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 127,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT account_id FROM account WHERE frequency = 'POPLATEK MESICNE'",
+          "items_used": [
+            "fin-014"
+          ],
+          "items_shown": [
+            "fin-014",
+            "fin-037",
+            "fin-026",
+            "fin-024",
+            "fin-040",
+            "fin-029",
+            "fin-028",
+            "fin-031"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 128,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T2.A2, COUNT(T1.client_id) AS female_count FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' GROUP BY T2.A2 ORDER BY female_count DESC LIMIT 9",
+          "items_used": [
+            "fin-019",
+            "fin-025"
+          ],
+          "items_shown": [
+            "fin-020",
+            "fin-001",
+            "fin-019",
+            "fin-035",
+            "fin-011",
+            "fin-025",
+            "fin-007",
+            "fin-004"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 129,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T3.A2, SUM(T1.amount) AS total_withdrawals FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T2.district_id = T3.district_id WHERE STRFTIME('%Y-%m', T1.date) = '1996-01' AND T1.type = 'VYDAJ' AND T1.operation != 'VYBER KARTOU' GROUP BY T3.A2 ORDER BY total_withdrawals DESC LIMIT 10",
+          "items_used": [],
+          "items_shown": [
+            "fin-001",
+            "fin-021",
+            "fin-015",
+            "fin-024",
+            "fin-022",
+            "fin-035",
+            "fin-036",
+            "fin-011"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 130,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id LEFT JOIN disp AS T3 ON T1.client_id = T3.client_id LEFT JOIN card AS T4 ON T3.disp_id = T4.disp_id WHERE T2.A3 = 'south Bohemia' AND T4.card_id IS NULL",
+          "items_used": [],
+          "items_shown": [
+            "fin-020",
+            "fin-021",
+            "fin-002",
+            "fin-015",
+            "fin-039",
+            "fin-025",
+            "fin-036",
+            "fin-032"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 132,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT AVG(T2.amount) FROM client AS T1 INNER JOIN disp AS T3 ON T1.client_id = T3.client_id INNER JOIN loan AS T2 ON T3.account_id = T2.account_id WHERE T1.gender = 'M'",
+          "items_used": [
+            "fin-019"
+          ],
+          "items_shown": [
+            "fin-024",
+            "fin-019",
+            "fin-036",
+            "fin-007",
+            "fin-040",
+            "fin-018",
+            "fin-038",
+            "fin-012"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 134,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.district_id = (SELECT district_id FROM district ORDER BY A16 DESC LIMIT 1)",
+          "items_used": [
+            "fin-011"
+          ],
+          "items_shown": [
+            "fin-011",
+            "fin-025",
+            "fin-032",
+            "fin-039",
+            "fin-035",
+            "fin-028",
+            "fin-033",
+            "fin-009"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 135,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T3.account_id) FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN disp AS T3 ON T2.account_id = T3.account_id WHERE T1.operation = 'VYBER KARTOU' AND T2.frequency = 'POPLATEK MESICNE' AND T1.amount > T1.balance",
+          "items_used": [
+            "fin-016",
+            "fin-014"
+          ],
+          "items_shown": [
+            "fin-016",
+            "fin-014",
+            "fin-021",
+            "fin-015",
+            "fin-024",
+            "fin-037",
+            "fin-036",
+            "fin-030"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 136,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id WHERE T1.frequency = 'POPLATEK MESICNE' AND T2.amount >= 250000 AND T1.date BETWEEN '1995-01-01' AND '1997-12-31'",
+          "items_used": [
+            "fin-014"
+          ],
+          "items_shown": [
+            "fin-014",
+            "fin-024",
+            "fin-022",
+            "fin-037",
+            "fin-011",
+            "fin-032",
+            "fin-039",
+            "fin-025"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 137,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(T1.account_id) FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T2.district_id = 1 AND T1.status IN ('C', 'D')",
+          "items_used": [
+            "fin-013"
+          ],
+          "items_shown": [
+            "fin-013",
+            "fin-001",
+            "fin-025",
+            "fin-032",
+            "fin-037",
+            "fin-035",
+            "fin-038",
+            "fin-039"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 139,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(T1.card_id) FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T1.type = 'gold' AND T2.type = 'OWNER'",
+          "items_used": [
+            "fin-021",
+            "fin-029"
+          ],
+          "items_shown": [
+            "fin-020",
+            "fin-021",
+            "fin-015",
+            "fin-037",
+            "fin-040",
+            "fin-029",
+            "fin-030",
+            "fin-036"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 140,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A2 = 'Pisek'",
+          "items_used": [
+            "fin-001"
+          ],
+          "items_shown": [
+            "fin-001",
+            "fin-025",
+            "fin-032",
+            "fin-037",
+            "fin-026",
+            "fin-039",
+            "fin-038",
+            "fin-011"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 142,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN client AS T3 ON T2.client_id = T3.client_id INNER JOIN `order` AS T4 ON T1.account_id = T4.account_id INNER JOIN district AS T5 ON T3.district_id = T5.district_id WHERE T4.k_symbol = 'SIPO' AND T5.A3 = 'Pisek'",
+          "items_used": [
+            "fin-018",
+            "fin-020",
+            "fin-025",
+            "fin-031"
+          ],
+          "items_shown": [
+            "fin-017",
+            "fin-018",
+            "fin-031",
+            "fin-020",
+            "fin-025",
+            "fin-033",
+            "fin-037",
+            "fin-038"
+          ],
+          "warnings": [
+            "empty result"
+          ],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 143,
+          "difficulty": "simple",
+          "correct": false,
+          "error": "no such column: T1.account_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T1.type = 'gold' AND T2.type = 'OWNER'",
+          "items_used": [],
+          "items_shown": [
+            "fin-021",
+            "fin-015",
+            "fin-038",
+            "fin-036",
+            "fin-033",
+            "fin-037",
+            "fin-022",
+            "fin-016"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 144,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT AVG(T1.amount) FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE STRFTIME('%Y', T1.date) = '2021' AND T1.operation = 'VYBER KARTOU'",
+          "items_used": [],
+          "items_shown": [
+            "fin-020",
+            "fin-021",
+            "fin-015",
+            "fin-024",
+            "fin-022",
+            "fin-036",
+            "fin-039",
+            "fin-007"
+          ],
+          "warnings": [
+            "column AVG(T1.amount) is entirely NULL"
+          ],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 146,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T3.client_id FROM disp AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN client AS T3 ON T1.client_id = T3.client_id INNER JOIN card AS T4 ON T1.disp_id = T4.disp_id INNER JOIN loan AS T5 ON T2.account_id = T5.account_id WHERE T1.type = 'OWNER' AND T3.gender = 'F' AND T4.type = 'gold'",
+          "items_used": [
+            "fin-020",
+            "fin-021",
+            "fin-031"
+          ],
+          "items_shown": [
+            "fin-020",
+            "fin-021",
+            "fin-015",
+            "fin-019",
+            "fin-038",
+            "fin-036",
+            "fin-025",
+            "fin-031"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 147,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' AND T2.A3 = 'south Bohemia'",
+          "items_used": [
+            "fin-019",
+            "fin-026",
+            "fin-025"
+          ],
+          "items_shown": [
+            "fin-002",
+            "fin-026",
+            "fin-019",
+            "fin-039",
+            "fin-032",
+            "fin-025",
+            "fin-038",
+            "fin-037"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 148,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A2 = 'Tabor'",
+          "items_used": [
+            "fin-001"
+          ],
+          "items_shown": [
+            "fin-001",
+            "fin-025",
+            "fin-038",
+            "fin-032",
+            "fin-033",
+            "fin-035",
+            "fin-020",
+            "fin-029"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 149,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": "no such column: T2.A4",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.type, AVG(CAST(T2.A4 AS INTEGER)) AS avg_income FROM disp AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T2.district_id = T3.district_id WHERE T1.type = 'OWNER' AND T2.account_id NOT IN (SELECT account_id FROM loan) AND CAST(T3.A4 AS INTEGER) BETWEEN 8000 AND 9000 GROUP BY T1.type",
+          "items_used": [
+            "fin-025",
+            "fin-003",
+            "fin-004"
+          ],
+          "items_shown": [
+            "fin-003",
+            "fin-001",
+            "fin-007",
+            "fin-028",
+            "fin-025",
+            "fin-004",
+            "fin-036",
+            "fin-020"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 150,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM account AS T1 INNER JOIN trans AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T1.district_id = T3.district_id WHERE T3.A3 = 'north Bohemia' AND T2.bank = 'AB'",
+          "items_used": [],
+          "items_shown": [
+            "fin-002",
+            "fin-037",
+            "fin-025",
+            "fin-039",
+            "fin-016",
+            "fin-032",
+            "fin-015",
+            "fin-026"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 152,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT AVG(T1.A15) FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id WHERE T1.A15 > 4000 AND STRFTIME('%Y', T2.date) >= '1997'",
+          "items_used": [
+            "fin-002",
+            "fin-011",
+            "fin-022"
+          ],
+          "items_shown": [
+            "fin-002",
+            "fin-011",
+            "fin-022",
+            "fin-025",
+            "fin-028",
+            "fin-033",
+            "fin-038",
+            "fin-039"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 153,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(*) FROM card WHERE type = 'classic'",
+          "items_used": [],
+          "items_shown": [
+            "fin-021",
+            "fin-037",
+            "fin-032",
+            "fin-039",
+            "fin-026",
+            "fin-022",
+            "fin-013",
+            "fin-025"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 155,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN STRFTIME('%Y', card.issued) < '1998' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(card_id) FROM card WHERE type = 'gold'",
+          "items_used": [],
+          "items_shown": [
+            "fin-021",
+            "fin-027",
+            "fin-022",
+            "fin-039",
+            "fin-032",
+            "fin-036",
+            "fin-037",
+            "fin-014"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 157,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T2.A15 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.account_id = 532",
+          "items_used": [
+            "fin-028"
+          ],
+          "items_shown": [
+            "fin-001",
+            "fin-011",
+            "fin-028",
+            "fin-008",
+            "fin-025",
+            "fin-033",
+            "fin-003",
+            "fin-004"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 160,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.account_id) FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id WHERE T1.frequency = 'POPLATEK TYDNE' AND T2.amount < 200000",
+          "items_used": [
+            "fin-014"
+          ],
+          "items_shown": [
+            "fin-014",
+            "fin-037",
+            "fin-032",
+            "fin-038",
+            "fin-026",
+            "fin-025",
+            "fin-039",
+            "fin-031"
+          ],
+          "warnings": [],
+          "coverage": 0.6666666666666666
+        },
+        {
+          "question_id": 161,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.type FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T2.client_id = 13539 AND T2.type = 'OWNER'",
+          "items_used": [
+            "fin-021",
+            "fin-030"
+          ],
+          "items_shown": [
+            "fin-021",
+            "fin-026",
+            "fin-015",
+            "fin-033",
+            "fin-030",
+            "fin-036",
+            "fin-016",
+            "fin-025"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 162,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T2.A3 FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.client_id = 3541",
+          "items_used": [
+            "fin-025",
+            "fin-028"
+          ],
+          "items_shown": [
+            "fin-026",
+            "fin-002",
+            "fin-033",
+            "fin-038",
+            "fin-025",
+            "fin-028",
+            "fin-030",
+            "fin-039"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 163,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T2.A2 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T3.status = 'A' GROUP BY T2.A2 ORDER BY COUNT(T1.account_id) DESC LIMIT 1",
+          "items_used": [
+            "fin-001",
+            "fin-012"
+          ],
+          "items_shown": [
+            "fin-001",
+            "fin-012",
+            "fin-034",
+            "fin-013",
+            "fin-031",
+            "fin-002",
+            "fin-025",
+            "fin-005"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 165,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.trans_id, T1.date, T1.type, T1.operation, T1.amount, T1.balance, T1.k_symbol, T1.bank, T1.account FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T2.district_id = 5",
+          "items_used": [],
+          "items_shown": [
+            "fin-001",
+            "fin-025",
+            "fin-036",
+            "fin-015",
+            "fin-035",
+            "fin-004",
+            "fin-022",
+            "fin-023"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 167,
+          "difficulty": "simple",
+          "correct": false,
+          "error": "no such column: T3.client_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T3.client_id FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id WHERE T1.type = 'junior' AND T1.issued > '1996-12-31'",
+          "items_used": [],
+          "items_shown": [
+            "fin-021",
+            "fin-026",
+            "fin-015",
+            "fin-022",
+            "fin-032",
+            "fin-035",
+            "fin-036",
+            "fin-030"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 168,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN T2.gender = 'F' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.client_id) FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T1.A11 > 10000",
+          "items_used": [
+            "fin-007",
+            "fin-027"
+          ],
+          "items_shown": [
+            "fin-007",
+            "fin-027",
+            "fin-001",
+            "fin-026",
+            "fin-019",
+            "fin-032",
+            "fin-038",
+            "fin-025"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 169,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT (SUM(CASE WHEN T2.gender = 'M' THEN T4.amount ELSE 0 END) - SUM(CASE WHEN T2.gender = 'F' THEN T4.amount ELSE 0 END)) / SUM(CASE WHEN T2.gender = 'F' THEN T4.amount ELSE 0 END) AS growth_rate FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T2.client_id = T3.client_id INNER JOIN loan AS T4 ON T3.account_id = T4.account_id WHERE T1.A3 = 'Prague' AND T4.date BETWEEN '1996-01-01' AND '1997-12-31'",
+          "items_used": [
+            "fin-026",
+            "fin-027",
+            "fin-024",
+            "fin-019",
+            "fin-009",
+            "fin-022"
+          ],
+          "items_shown": [
+            "fin-026",
+            "fin-027",
+            "fin-024",
+            "fin-019",
+            "fin-009",
+            "fin-022",
+            "fin-035",
+            "fin-011"
+          ],
+          "warnings": [],
+          "coverage": 0.8
+        },
+        {
+          "question_id": 170,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(*) FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE STRFTIME('%Y', T1.date) > '1995' AND T1.operation = 'VYBER KARTOU'",
+          "items_used": [],
+          "items_shown": [
+            "fin-016",
+            "fin-021",
+            "fin-015",
+            "fin-036",
+            "fin-032",
+            "fin-039",
+            "fin-037",
+            "fin-011"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 171,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT SUM(CASE WHEN T2.A3 = 'east Bohemia' THEN T2.A16 ELSE 0 END) - SUM(CASE WHEN T2.A3 = 'north Bohemia' THEN T2.A16 ELSE 0 END) AS crime_difference FROM district AS T2",
+          "items_used": [],
+          "items_shown": [
+            "fin-002",
+            "fin-011",
+            "fin-039",
+            "fin-009",
+            "fin-025",
+            "fin-035",
+            "fin-038",
+            "fin-028"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 172,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(*) FROM disp WHERE account_id BETWEEN 1 AND 10",
+          "items_used": [],
+          "items_shown": [
+            "fin-020",
+            "fin-037",
+            "fin-029",
+            "fin-026",
+            "fin-030",
+            "fin-011",
+            "fin-040",
+            "fin-025"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 173,
+          "difficulty": "challenging",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.frequency, SUM(T2.amount) AS total_amount FROM account AS T1 INNER JOIN trans AS T2 ON T1.account_id = T2.account_id WHERE T1.account_id = 3 AND T2.type = 'VYBER KARTOU' AND T2.amount = 3539",
+          "items_used": [
+            "fin-014"
+          ],
+          "items_shown": [
+            "fin-014",
+            "fin-037",
+            "fin-025",
+            "fin-033",
+            "fin-029",
+            "fin-020",
+            "fin-026",
+            "fin-028"
+          ],
+          "warnings": [
+            "column frequency is entirely NULL",
+            "column total_amount is entirely NULL"
+          ],
+          "coverage": 0.5
+        },
+        {
+          "question_id": 174,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.birth_date FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id WHERE T2.type = 'OWNER' ORDER BY T1.client_id LIMIT 129, 1",
+          "items_used": [
+            "fin-029",
+            "fin-031"
+          ],
+          "items_shown": [
+            "fin-020",
+            "fin-023",
+            "fin-022",
+            "fin-039",
+            "fin-029",
+            "fin-033",
+            "fin-040",
+            "fin-031"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 176,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT SUM(T2.amount) AS debt_amount, T2.status AS payment_status FROM client AS T1 INNER JOIN disp AS T3 ON T1.client_id = T3.client_id INNER JOIN account AS T4 ON T3.account_id = T4.account_id INNER JOIN loan AS T2 ON T4.account_id = T2.account_id WHERE T1.client_id = 992 AND T3.type = 'OWNER'",
+          "items_used": [
+            "fin-026",
+            "fin-012"
+          ],
+          "items_shown": [
+            "fin-026",
+            "fin-024",
+            "fin-040",
+            "fin-012",
+            "fin-015",
+            "fin-031",
+            "fin-025",
+            "fin-036"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 178,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.type FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id WHERE T2.client_id = 9 AND T2.type = 'OWNER'",
+          "items_used": [
+            "fin-021",
+            "fin-030"
+          ],
+          "items_shown": [
+            "fin-021",
+            "fin-026",
+            "fin-015",
+            "fin-030",
+            "fin-036",
+            "fin-016",
+            "fin-011",
+            "fin-029"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 180,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T2.client_id, T2.gender, T2.birth_date FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T2.client_id = T3.client_id INNER JOIN account AS T4 ON T3.account_id = T4.account_id WHERE STRFTIME('%Y', T2.birth_date) BETWEEN '1983' AND '1987' AND T1.A3 = 'east Bohemia'",
+          "items_used": [
+            "fin-026",
+            "fin-023",
+            "fin-025",
+            "fin-039"
+          ],
+          "items_shown": [
+            "fin-002",
+            "fin-026",
+            "fin-023",
+            "fin-025",
+            "fin-039",
+            "fin-032",
+            "fin-033",
+            "fin-038"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 181,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.client_id FROM disp AS T1 INNER JOIN account AS T3 ON T1.account_id = T3.account_id INNER JOIN loan AS T2 ON T3.account_id = T2.account_id WHERE T1.type = 'OWNER' AND T2.status = 'C' ORDER BY T2.amount DESC LIMIT 3",
+          "items_used": [
+            "fin-026",
+            "fin-040"
+          ],
+          "items_shown": [
+            "fin-026",
+            "fin-019",
+            "fin-040",
+            "fin-038",
+            "fin-034",
+            "fin-032",
+            "fin-027",
+            "fin-025"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 182,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: T2.account_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T2.client_id) FROM trans AS T1 INNER JOIN client AS T2 ON T1.account_id = T2.account_id WHERE T2.gender = 'M' AND T1.date BETWEEN '1974-01-01' AND '1976-12-31' AND T1.amount > 4000 AND T1.k_symbol = 'SIPO'",
+          "items_used": [],
+          "items_shown": [
+            "fin-026",
+            "fin-019",
+            "fin-023",
+            "fin-039",
+            "fin-037",
+            "fin-032",
+            "fin-038",
+            "fin-018"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 183,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.A2 = 'Beroun' AND T1.date > '1996-12-31'",
+          "items_used": [
+            "fin-022",
+            "fin-025"
+          ],
+          "items_shown": [
+            "fin-032",
+            "fin-037",
+            "fin-039",
+            "fin-025",
+            "fin-033",
+            "fin-014",
+            "fin-022",
+            "fin-011"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 184,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(T1.client_id) FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T1.gender = 'F' AND T3.type = 'junior'",
+          "items_used": [
+            "fin-021",
+            "fin-019"
+          ],
+          "items_shown": [
+            "fin-021",
+            "fin-026",
+            "fin-015",
+            "fin-019",
+            "fin-038",
+            "fin-032",
+            "fin-037",
+            "fin-036"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 186,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT CAST(SUM(CASE WHEN T2.gender = 'M' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T2.client_id) FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id INNER JOIN account AS T3 ON T2.district_id = T3.district_id WHERE T3.frequency = 'POPLATEK TYDNE'",
+          "items_used": [
+            "fin-014",
+            "fin-027"
+          ],
+          "items_shown": [
+            "fin-014",
+            "fin-027",
+            "fin-026",
+            "fin-019",
+            "fin-038",
+            "fin-037",
+            "fin-025",
+            "fin-032"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 187,
+          "difficulty": "simple",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(DISTINCT T1.client_id) FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id WHERE T2.type = 'OWNER' AND T3.frequency = 'POPLATEK TYDNE'",
+          "items_used": [
+            "fin-020",
+            "fin-014"
+          ],
+          "items_shown": [
+            "fin-026",
+            "fin-014",
+            "fin-020",
+            "fin-037",
+            "fin-039",
+            "fin-025",
+            "fin-032",
+            "fin-029"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 189,
+          "difficulty": "moderate",
+          "correct": false,
+          "error": "no such column: T1.account_id",
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T1.account_id FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' ORDER BY T1.birth_date ASC, T2.A11 ASC LIMIT 1",
+          "items_used": [
+            "fin-019",
+            "fin-025",
+            "fin-026",
+            "fin-028",
+            "fin-032"
+          ],
+          "items_shown": [
+            "fin-007",
+            "fin-026",
+            "fin-019",
+            "fin-023",
+            "fin-038",
+            "fin-025",
+            "fin-028",
+            "fin-032"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 191,
+          "difficulty": "simple",
+          "correct": false,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T2.type = 'OWNER' AND T1.frequency = 'POPLATEK PO OBRATU' AND T3.duration = 24",
+          "items_used": [
+            "fin-014",
+            "fin-024",
+            "fin-026"
+          ],
+          "items_shown": [
+            "fin-014",
+            "fin-024",
+            "fin-022",
+            "fin-037",
+            "fin-026",
+            "fin-017",
+            "fin-025",
+            "fin-032"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 192,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT AVG(T3.amount) FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T2.type = 'OWNER' AND T1.frequency = 'POPLATEK PO OBRATU' AND T3.status IN ('C', 'D')",
+          "items_used": [
+            "fin-013",
+            "fin-014",
+            "fin-024",
+            "fin-037"
+          ],
+          "items_shown": [
+            "fin-013",
+            "fin-014",
+            "fin-024",
+            "fin-037",
+            "fin-034",
+            "fin-012",
+            "fin-036",
+            "fin-031"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        },
+        {
+          "question_id": 194,
+          "difficulty": "moderate",
+          "correct": true,
+          "error": null,
+          "gold_error": null,
+          "truncated": false,
+          "sql": "SELECT T4.client_id, STRFTIME('%Y', 'now') - STRFTIME('%Y', T4.birth_date) AS age FROM card AS T1 INNER JOIN disp AS T2 ON T1.disp_id = T2.disp_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id INNER JOIN client AS T4 ON T2.client_id = T4.client_id WHERE T1.type = 'gold' AND T2.type = 'OWNER'",
+          "items_used": [
+            "fin-021",
+            "fin-026",
+            "fin-030"
+          ],
+          "items_shown": [
+            "fin-021",
+            "fin-026",
+            "fin-015",
+            "fin-023",
+            "fin-030",
+            "fin-036",
+            "fin-016",
+            "fin-034"
+          ],
+          "warnings": [],
+          "coverage": 1.0
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "memory vs schema": {
+      "n": 76,
+      "ex_diff": 0.23684210526315788,
+      "only_a": 24,
+      "only_b": 6,
+      "p_mcnemar": 0.001430906355381012,
+      "ci95": [
+        0.10526315789473684,
+        0.3684210526315789
+      ]
+    },
+    "docs vs schema": {
+      "n": 76,
+      "ex_diff": 0.039473684210526314,
+      "only_a": 10,
+      "only_b": 7,
+      "p_mcnemar": 0.629058837890625,
+      "ci95": [
+        -0.06578947368421052,
+        0.14473684210526316
+      ]
+    },
+    "memory vs docs": {
+      "n": 76,
+      "ex_diff": 0.19736842105263158,
+      "only_a": 22,
+      "only_b": 7,
+      "p_mcnemar": 0.008130058646202087,
+      "ci95": [
+        0.06578947368421052,
+        0.32894736842105265
+      ]
+    }
+  }
+}

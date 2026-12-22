@@ -6,8 +6,10 @@ few items that matter, and the model writes SQL with them in front of it. The go
 execution accuracy on BIRD, with the BIRD evidence hidden: the schema alone, and flat RAG over the database's data
 dictionary.
 
-**Status:** Tier 1 (retrieval) and Tier 2 (learning from corrections) are built and tested with a fake model. Neither
-experiment has been run against a real model yet, so there are no numbers.
+**Status:** Tier 1 (retrieval) and Tier 2 (learning from corrections) are built and tested with a fake model. The only
+run against a real model is a pilot from 10 November 2026 on a small local model
+([results/pilot-2026-11-10](results/pilot-2026-11-10/README.md)). It is preliminary: it predates the two baselines
+that use the seed split, so no result is claimed yet.
 
 ## Why
 
@@ -34,8 +36,8 @@ py -3.12 -m uv run python -m app.cli ask "How many clients are in the Prague reg
 py -3.12 -m uv run python -m app.evaluate    # the comparison, see below
 ```
 
-`ask` takes `--mode schema`, `--mode docs` or `--mode memory` (the default) and prints the SQL, the rules it used, any
-warnings about the result and the first rows.
+`ask` takes `--mode schema`, `docs`, `fewshot`, `docs+shots` or `memory` (the default) and prints the SQL, the rules it
+used, any warnings about the result and the first rows.
 `python -m app.cli items` lists what is stored. Settings come from the environment or `.env`: `LLM_PROVIDER` (see
 below), `LLM_MODEL` (default `claude-opus-5-5`), `LLM_EFFORT` (default `medium`, Anthropic only), `EMBED` (`auto` or
 `off`), `LLM_NUM_CTX` (context window, see below), `DB_ID`, `DATA_DIR` and `MEMORY_DB`.
@@ -135,8 +137,22 @@ This runs every eval-split question in three modes with the evidence hidden:
 | `docs` | Flat RAG: the 8 closest chunks of BIRD's `database_description` CSVs, one chunk per column, found by the same hybrid search. No item types, no term matching, no seed-split knowledge, no examples. |
 | `memory` | The 8 items retrieved from the typed store. |
 
-`docs` is the control that matters most. `memory` beating `schema` could just mean "more text helps"; `memory` beating
-`docs` means the typed, curated items help beyond the data dictionary they were partly written from.
+`memory` beating `schema` could just mean "more text helps"; `memory` beating `docs` means the items help beyond the
+data dictionary they were partly written from. But `docs` never sees the seed split, and the knowledge was written
+from it. Two more baselines close that gap. They run only when named in `--modes`:
+
+| Mode | What the model gets besides the schema |
+| --- | --- |
+| `fewshot` | Dynamic few-shot: the 8 seed-split questions closest to the one asked, each with its evidence and gold SQL, found by the same hybrid search. No curation, no item types, no term matching. |
+| `docs+shots` | The data-dictionary chunks and those seed examples in one index, 8 items in all. Like `memory`, it always keeps at least one example. |
+
+These are the controls that matter most. They read exactly what the knowledge was allowed to read from the seed
+split, used raw. If `memory` does not beat them, its gain over `docs` comes from having seen the seed split, not from
+typing or curating what it saw. Eval-split questions never reach them; a test checks it.
+
+```bash
+py -3.12 -m uv run python -m app.evaluate --modes schema docs fewshot docs+shots memory --json results.json
+```
 
 It executes the gold and predicted SQL and reports execution accuracy overall and by BIRD difficulty, the error rate,
 the mean number of rules cited per question, and two diagnostics:
@@ -145,13 +161,13 @@ the mean number of rules cited per question, and two diagnostics:
   model was shown. It is a proxy for retrieval recall: low coverage on a wrong answer points at retrieval, high
   coverage at generation. It reads the gold SQL, so it is measured after the fact and never shown to the model.
 - **warned:** queries that ran but returned no rows, an all-NULL column, or mostly duplicate rows (often a join that
-  fans out). `ask` prints the same warnings. Each pair of modes (memory vs schema, docs vs schema, memory vs docs) gets
-a paired test on the same questions: the EX gap, a 95% bootstrap interval (10,000 resamples of the questions, fixed
+  fans out). `ask` prints the same warnings. Each baseline is compared with `schema`, and `memory` with every other
+mode that ran. Each of those pairs gets a paired test on the same questions: the EX gap, a 95% bootstrap interval (10,000 resamples of the questions, fixed
 seed), the questions only one side got right, and an exact two-sided McNemar p-value. With 76 questions, one question
 is 1.3 points, so a gap whose interval crosses zero is not a result. `results.json` holds the same plus the SQL, the
 item ids and the outcome of every question.
 
-Options: `--db`, `--modes schema docs memory`, `--limit N`, `--json FILE`, `--resume FILE`, `--oracle`,
+Options: `--db`, `--modes` (default `schema docs memory`), `--limit N`, `--json FILE`, `--resume FILE`, `--oracle`,
 `--exclude-kinds KIND ...` and `--yes`.
 
 **Ablation.** `--exclude-kinds` leaves item kinds out of the memory store for that run, for example
@@ -169,8 +185,8 @@ left out of EX, the error rate and the paired tests, and the report shows it in 
 `results.json` still counts it as wrong). After 5 failures in a row the run stops and prints the partial report.
 Missing credentials stop it at once. `--resume FILE` reloads an earlier `--json` file and asks only the questions that
 failed or were never reached; it refuses a file made with a different model, git commit, knowledge file or ablation. With `--json`, results are saved after every question, together with the
-retrieval mode actually used (`hybrid` or `bm25`), the SHA-256 of the knowledge file, the number of items retrieved and
-the git commit.
+retrieval mode actually used (`hybrid` or `bm25`), the SHA-256 of the knowledge file, the number of items retrieved,
+the number of seed examples the `fewshot` and `docs+shots` baselines searched and the git commit.
 
 `--oracle` adds a third row where the question's BIRD evidence is given to the model as a single rule. It is an
 upper-bound reference. It reads eval evidence, so it is not a fair system and its number must not be compared with the
@@ -182,8 +198,12 @@ the row limit counts as wrong and is reported as `n_truncated`.
 
 ### Results
 
-Pending. The comparison needs an Anthropic API key and the BIRD download, and has not been run yet. The harness itself is tested end to end
-with a fake model, which returns gold SQL only when the needed rule is present, so no numbers are claimed here.
+Pending. One pilot exists, from 10 November 2026: Qwen2.5-Coder 7B on a local Ollama server, `financial` only, at an
+earlier state of the code and the knowledge file. It measured 31.6% (`schema`), 35.5% (`docs`) and 55.3% (`memory`) on
+the 76 eval questions, and a learning curve that stayed flat. The files and their caveats are in
+[results/pilot-2026-11-10](results/pilot-2026-11-10/README.md). It did not include `fewshot` or `docs+shots`, so it
+does not yet show that typed memory beats the seed split used raw, and no result is claimed here. The harness itself is
+tested end to end with a fake model, which returns gold SQL only when the needed rule is present.
 
 ## Learning from corrections
 

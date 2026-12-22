@@ -1,0 +1,1007 @@
+{
+  "run": {
+    "db_id": "financial",
+    "start": "seeded",
+    "provider": "openai",
+    "model": "qwen2.5-coder:7b-8k",
+    "stream_fraction": 0.5,
+    "stream_seed": 29,
+    "checkpoint_every": 10,
+    "stream_ids": [
+      90,
+      92,
+      93,
+      98,
+      99,
+      101,
+      102,
+      111,
+      112,
+      115,
+      117,
+      118,
+      119,
+      120,
+      121,
+      124,
+      127,
+      128,
+      129,
+      130,
+      132,
+      135,
+      136,
+      137,
+      139,
+      140,
+      143,
+      152,
+      153,
+      157,
+      161,
+      162,
+      163,
+      165,
+      169,
+      170,
+      172,
+      176,
+      178,
+      181,
+      183,
+      186,
+      191
+    ],
+    "test_ids": [
+      89,
+      91,
+      94,
+      96,
+      97,
+      103,
+      110,
+      113,
+      116,
+      122,
+      125,
+      134,
+      142,
+      144,
+      146,
+      147,
+      148,
+      149,
+      150,
+      155,
+      160,
+      167,
+      168,
+      171,
+      173,
+      174,
+      180,
+      182,
+      184,
+      187,
+      189,
+      192,
+      194
+    ],
+    "git_commit": "0bbb8bc1dc14fefbd92d2734bb8162dedf1a5fe6",
+    "timestamp": "2026-11-10T08:09:33+00:00",
+    "store": "seeded from knowledge\\financial.yaml (40 items)"
+  },
+  "aborted": null,
+  "summary": {
+    "stream_n": 30,
+    "stream_ex": 0.7,
+    "corrections": 9,
+    "revealed_sql": 0,
+    "rules_added": 17,
+    "promoted": 2,
+    "feedback_errors": 0,
+    "held_out": {
+      "n": 33,
+      "ex_diff": -0.030303030303030304,
+      "only_a": 2,
+      "only_b": 3,
+      "p_mcnemar": 1.0,
+      "ci95": [
+        -0.15151515151515152,
+        0.09090909090909091
+      ]
+    }
+  },
+  "events": [
+    {
+      "question_id": 90,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fin-002"
+      ],
+      "added": [
+        "fb1-1",
+        "fb1-2",
+        "fb1-3"
+      ],
+      "promoted": [],
+      "correction": "The system's query counts all distinct accounts in the 'Prague' region, regardless of whether they are eligible for loans. The correct query should also join the 'loan' table to ensure only accounts with loan eligibility are counted.",
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 92,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-007"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 93,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-002",
+        "fin-007",
+        "fin-019"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 98,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-024",
+        "fin-022"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 99,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 101,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 102,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fin-022"
+      ],
+      "added": [
+        "fb7-1",
+        "fb7-2",
+        "fb7-3"
+      ],
+      "promoted": [],
+      "correction": "The system's query filters accounts based on the account opening date being before 1997 and the disp type being 'OWNER'. However, the correct query filters transactions based on the transaction date being before 1997 and the transaction amount being greater than 3000 USD. The system's query does not consider the transaction amount, and it does not filter by transaction date.",
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 111,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-022",
+        "fin-025"
+      ],
+      "added": [],
+      "promoted": [
+        "fin-022"
+      ],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 112,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-019",
+        "fin-022",
+        "fin-025"
+      ],
+      "added": [],
+      "promoted": [
+        "fin-025"
+      ],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 115,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-003",
+        "fin-027"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 117,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb11-1",
+        "fb11-2"
+      ],
+      "promoted": [],
+      "correction": "The system's query calculates the percentage of loan amounts that have been fully paid (status 'C'), while the correct query calculates the percentage of loan amounts that are still active (status 'A'). The system's result (66.89%) is incorrect for the question asked.",
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 118,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fin-012",
+        "fin-036"
+      ],
+      "added": [
+        "fb12-1",
+        "fb12-2"
+      ],
+      "promoted": [],
+      "correction": "The system's query calculates the percentage of loans with an amount less than USD100,000 that have a status of 'C' or 'D'. However, the correct query should calculate the percentage of loans with an amount less than USD100,000 that have a status of 'C'. The system's query also includes a join with the 'account' table, which is not necessary for this calculation.",
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 119,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-001",
+        "fin-014",
+        "fin-022"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 120,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 121,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb15-1"
+      ],
+      "promoted": [],
+      "correction": "The system used the wrong column to filter the district. The correct column is 'A2', not 'A3'. 'A3' is the region, not the district name.",
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 124,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-007",
+        "fin-001",
+        "fin-024",
+        "fin-022",
+        "fin-028"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 127,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-014"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 128,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-019",
+        "fin-025"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 129,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "fb19-1"
+      ],
+      "promoted": [],
+      "correction": "The system's query calculates the total withdrawals for each district, while the correct query retrieves the distinct district names with withdrawals in January 1996. The system's result shows the total withdrawals, but the correct result should list the district names.",
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 130,
+      "correct": false,
+      "error": "no such column: T4.client_id",
+      "items_used": [],
+      "added": [
+        "fb20-1",
+        "fb20-2",
+        "fb20-3"
+      ],
+      "promoted": [],
+      "correction": "The system's query incorrectly uses T4.client_id, which does not exist. The correct query should count distinct account IDs (T3.account_id) from the district, client, and disp tables where the district is 'south Bohemia' and the disp type is not 'OWNER'.",
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 132,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-019"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 135,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fin-016",
+        "fin-014"
+      ],
+      "added": [
+        "fb22-1"
+      ],
+      "promoted": [],
+      "correction": "The system's query is missing a condition to filter transactions where the operation is 'VYBER KARTOU'. This condition is necessary to count only credit card withdrawals. Additionally, the system's query uses COUNT(DISTINCT T1.account_id) instead of COUNT(T1.account_id), which might be incorrect if the same account can have multiple negative balances due to multiple transactions.",
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 136,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-014",
+        "fin-024",
+        "fb1-2",
+        "fb1-3"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 137,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-013"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 139,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-021",
+        "fin-020"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 140,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-001"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 143,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 152,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-002",
+        "fin-011",
+        "fin-022"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 153,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "fin-021",
+        "fb1-2",
+        "fb1-3"
+      ],
+      "added": [
+        "fb29-1"
+      ],
+      "promoted": [],
+      "correction": "The system incorrectly included accounts that have loans in its count. Only cards issued to account owners should be considered for loans.",
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 157,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "fin-028"
+      ],
+      "added": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "feedback_error": null,
+      "call_failed": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "after": 0,
+      "ex": 0.45454545454545453,
+      "items": {
+        "draft": 3,
+        "reviewed": 37,
+        "certified": 0
+      },
+      "questions": [
+        {
+          "question_id": 89,
+          "correct": true
+        },
+        {
+          "question_id": 91,
+          "correct": false
+        },
+        {
+          "question_id": 94,
+          "correct": false
+        },
+        {
+          "question_id": 96,
+          "correct": true
+        },
+        {
+          "question_id": 97,
+          "correct": true
+        },
+        {
+          "question_id": 103,
+          "correct": false
+        },
+        {
+          "question_id": 110,
+          "correct": false
+        },
+        {
+          "question_id": 113,
+          "correct": true
+        },
+        {
+          "question_id": 116,
+          "correct": false
+        },
+        {
+          "question_id": 122,
+          "correct": true
+        },
+        {
+          "question_id": 125,
+          "correct": false
+        },
+        {
+          "question_id": 134,
+          "correct": true
+        },
+        {
+          "question_id": 142,
+          "correct": false
+        },
+        {
+          "question_id": 144,
+          "correct": false
+        },
+        {
+          "question_id": 146,
+          "correct": false
+        },
+        {
+          "question_id": 147,
+          "correct": true
+        },
+        {
+          "question_id": 148,
+          "correct": true
+        },
+        {
+          "question_id": 149,
+          "correct": false
+        },
+        {
+          "question_id": 150,
+          "correct": false
+        },
+        {
+          "question_id": 155,
+          "correct": false
+        },
+        {
+          "question_id": 160,
+          "correct": true
+        },
+        {
+          "question_id": 167,
+          "correct": false
+        },
+        {
+          "question_id": 168,
+          "correct": true
+        },
+        {
+          "question_id": 171,
+          "correct": true
+        },
+        {
+          "question_id": 173,
+          "correct": false
+        },
+        {
+          "question_id": 174,
+          "correct": false
+        },
+        {
+          "question_id": 180,
+          "correct": false
+        },
+        {
+          "question_id": 182,
+          "correct": false
+        },
+        {
+          "question_id": 184,
+          "correct": true
+        },
+        {
+          "question_id": 187,
+          "correct": true
+        },
+        {
+          "question_id": 189,
+          "correct": false
+        },
+        {
+          "question_id": 192,
+          "correct": true
+        },
+        {
+          "question_id": 194,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "after": 10,
+      "ex": 0.45454545454545453,
+      "items": {
+        "draft": 7,
+        "reviewed": 39,
+        "certified": 0
+      },
+      "questions": [
+        {
+          "question_id": 89,
+          "correct": true
+        },
+        {
+          "question_id": 91,
+          "correct": false
+        },
+        {
+          "question_id": 94,
+          "correct": false
+        },
+        {
+          "question_id": 96,
+          "correct": true
+        },
+        {
+          "question_id": 97,
+          "correct": true
+        },
+        {
+          "question_id": 103,
+          "correct": false
+        },
+        {
+          "question_id": 110,
+          "correct": false
+        },
+        {
+          "question_id": 113,
+          "correct": true
+        },
+        {
+          "question_id": 116,
+          "correct": true
+        },
+        {
+          "question_id": 122,
+          "correct": true
+        },
+        {
+          "question_id": 125,
+          "correct": false
+        },
+        {
+          "question_id": 134,
+          "correct": true
+        },
+        {
+          "question_id": 142,
+          "correct": false
+        },
+        {
+          "question_id": 144,
+          "correct": false
+        },
+        {
+          "question_id": 146,
+          "correct": false
+        },
+        {
+          "question_id": 147,
+          "correct": true
+        },
+        {
+          "question_id": 148,
+          "correct": false
+        },
+        {
+          "question_id": 149,
+          "correct": false
+        },
+        {
+          "question_id": 150,
+          "correct": false
+        },
+        {
+          "question_id": 155,
+          "correct": false
+        },
+        {
+          "question_id": 160,
+          "correct": true
+        },
+        {
+          "question_id": 167,
+          "correct": true
+        },
+        {
+          "question_id": 168,
+          "correct": true
+        },
+        {
+          "question_id": 171,
+          "correct": true
+        },
+        {
+          "question_id": 173,
+          "correct": false
+        },
+        {
+          "question_id": 174,
+          "correct": false
+        },
+        {
+          "question_id": 180,
+          "correct": false
+        },
+        {
+          "question_id": 182,
+          "correct": false
+        },
+        {
+          "question_id": 184,
+          "correct": true
+        },
+        {
+          "question_id": 187,
+          "correct": true
+        },
+        {
+          "question_id": 189,
+          "correct": false
+        },
+        {
+          "question_id": 192,
+          "correct": true
+        },
+        {
+          "question_id": 194,
+          "correct": false
+        }
+      ]
+    },
+    {
+      "after": 20,
+      "ex": 0.42424242424242425,
+      "items": {
+        "draft": 16,
+        "reviewed": 39,
+        "certified": 0
+      },
+      "questions": [
+        {
+          "question_id": 89,
+          "correct": true
+        },
+        {
+          "question_id": 91,
+          "correct": false
+        },
+        {
+          "question_id": 94,
+          "correct": false
+        },
+        {
+          "question_id": 96,
+          "correct": true
+        },
+        {
+          "question_id": 97,
+          "correct": true
+        },
+        {
+          "question_id": 103,
+          "correct": false
+        },
+        {
+          "question_id": 110,
+          "correct": false
+        },
+        {
+          "question_id": 113,
+          "correct": true
+        },
+        {
+          "question_id": 116,
+          "correct": true
+        },
+        {
+          "question_id": 122,
+          "correct": false
+        },
+        {
+          "question_id": 125,
+          "correct": false
+        },
+        {
+          "question_id": 134,
+          "correct": true
+        },
+        {
+          "question_id": 142,
+          "correct": false
+        },
+        {
+          "question_id": 144,
+          "correct": false
+        },
+        {
+          "question_id": 146,
+          "correct": false
+        },
+        {
+          "question_id": 147,
+          "correct": true
+        },
+        {
+          "question_id": 148,
+          "correct": false
+        },
+        {
+          "question_id": 149,
+          "correct": false
+        },
+        {
+          "question_id": 150,
+          "correct": false
+        },
+        {
+          "question_id": 155,
+          "correct": false
+        },
+        {
+          "question_id": 160,
+          "correct": true
+        },
+        {
+          "question_id": 167,
+          "correct": true
+        },
+        {
+          "question_id": 168,
+          "correct": true
+        },
+        {
+          "question_id": 171,
+          "correct": true
+        },
+        {
+          "question_id": 173,
+          "correct": false
+        },
+        {
+          "question_id": 174,
+          "correct": false
+        },
+        {
+          "question_id": 180,
+          "correct": false
+        },
+        {
+          "question_id": 182,
+          "correct": false
+        },
+        {
+          "question_id": 184,
+          "correct": true
+        },
+        {
+          "question_id": 187,
+          "correct": true
+        },
+        {
+          "question_id": 189,
+          "correct": false
+        },
+        {
+          "question_id": 192,
+          "correct": true
+        },
+        {
+          "question_id": 194,
+          "correct": false
+        }
+      ]
+    }
+  ],
+  "baseline_schema": 0.3333333333333333
+}
