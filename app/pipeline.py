@@ -1,5 +1,5 @@
-"""Question to answer: retrieve rules (memory mode) or doc chunks (docs mode), generate SQL, run it read-only, repair
-once on error."""
+"""Question to answer: retrieve rules (memory mode), doc chunks (docs mode) or seed examples (fewshot and docs+shots
+modes), generate SQL, run it read-only, repair once on error."""
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -8,13 +8,14 @@ from app.config import settings
 from app.docs import Docs
 from app.embedder import get_embedder
 from app.execute import run
+from app.fewshot import ALL_DOCS, CORPUS_MODES, DOCS_SHOTS, FEWSHOT, load_corpus
 from app.llm import LLM, Draft, LLMRefusal, make_llm
 from app.memory import Item, Store
 from app.retrieve import retrieve
 from app.sanity import warnings
 from app.schema import schema_text
 
-MODES = ("schema", "docs", "memory")
+MODES = ("schema", "docs", ALL_DOCS, FEWSHOT, DOCS_SHOTS, "memory")
 
 
 @dataclass
@@ -40,7 +41,9 @@ def answer(
     docs: Docs | None = None,
 ) -> Result:
     """mode "schema" gives the model the schema only; "docs" adds the closest data-dictionary chunks (the flat-RAG
-    baseline); "memory" adds the retrieved business rules."""
+    baseline); "alldocs" adds every chunk; "fewshot" adds the closest seed-split questions with their evidence and
+    SQL; "docs+shots" searches chunks and examples together; "memory" adds the retrieved business rules. docs is the
+    prebuilt corpus for one of the corpus modes; without it the corpus is loaded from the BIRD files."""
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
     llm = llm or make_llm()
@@ -51,8 +54,8 @@ def answer(
     try:
         if mode == "memory":
             items: list[Item] = [r.item for r in retrieve(question, store, db_id)]
-        elif mode == "docs":
-            items = (docs or Docs.load(db_id, get_embedder())).retrieve(question)
+        elif mode in CORPUS_MODES:
+            items = (docs or load_corpus(mode, db_id, get_embedder())).retrieve(question)
         else:
             items = []
         schema = schema_text(db_file)

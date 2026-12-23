@@ -1,0 +1,14 @@
+Stream 63 questions, test 61, 2 checkpoints plus a schema-only baseline: 246 to about 618 model calls (wrong answers add a correction and a distillation).
+Model: claude-haiku-5-5 via anthropic
+Store for this run: 50 seed-split questions as examples. The real store is not modified.
+
+Stream: 63 questions, 42.9% right as they came. 0 corrections (0 not learned from: they revealed SQL), 63 items added, 0 promoted to reviewed.
+
+after  test EX  draft  reviewed  certified  stream EX since last
+    0    45.9%      0        50          0                     -
+   63    49.2%      0       113          0                 42.9%
+
+Schema only, on the same test questions: 42.6%
+Held-out change, last vs first checkpoint: +3.3% [-3.3%, +9.8%], 3 gained, 1 lost, McNemar p = 0.625
+
+Wrote results-policies\formula_1-solved-n00.json

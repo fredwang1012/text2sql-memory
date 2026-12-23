@@ -1,0 +1,1905 @@
+{
+  "run": {
+    "db_id": "codebase_community",
+    "start": "shots",
+    "policy": "raw",
+    "approve_wrong": 0.3,
+    "noise_seed": 31,
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "num_ctx": null,
+    "stream_fraction": 0.5,
+    "stream_seed": 29,
+    "checkpoint_every": 1000,
+    "stream_ids": [
+      534,
+      535,
+      542,
+      543,
+      544,
+      545,
+      549,
+      550,
+      551,
+      552,
+      556,
+      561,
+      562,
+      567,
+      588,
+      591,
+      592,
+      593,
+      594,
+      595,
+      599,
+      603,
+      605,
+      607,
+      613,
+      616,
+      617,
+      624,
+      626,
+      627,
+      628,
+      630,
+      632,
+      634,
+      636,
+      637,
+      638,
+      640,
+      644,
+      645,
+      649,
+      651,
+      656,
+      657,
+      659,
+      668,
+      672,
+      678,
+      679,
+      690,
+      693,
+      694,
+      697,
+      701,
+      702,
+      703,
+      705,
+      712,
+      713,
+      715
+    ],
+    "test_ids": [
+      531,
+      533,
+      537,
+      540,
+      541,
+      548,
+      559,
+      564,
+      565,
+      568,
+      569,
+      571,
+      572,
+      574,
+      575,
+      577,
+      578,
+      579,
+      580,
+      581,
+      582,
+      585,
+      586,
+      590,
+      596,
+      597,
+      606,
+      608,
+      610,
+      614,
+      615,
+      618,
+      619,
+      620,
+      622,
+      623,
+      642,
+      643,
+      647,
+      648,
+      650,
+      653,
+      660,
+      661,
+      663,
+      664,
+      665,
+      666,
+      667,
+      671,
+      673,
+      675,
+      677,
+      680,
+      681,
+      683,
+      684,
+      685,
+      686,
+      687,
+      689,
+      691,
+      695,
+      698,
+      700,
+      704,
+      706,
+      708,
+      714,
+      716
+    ],
+    "git_commit": "4f14cfd933246d79139f088a820e0d0dd16ba4d2",
+    "timestamp": "2026-12-22T21:21:56+00:00",
+    "store": "56 seed-split questions as examples"
+  },
+  "aborted": null,
+  "summary": {
+    "stream_n": 60,
+    "stream_call_failed": 0,
+    "stream_ex": 0.6333333333333333,
+    "corrections": 16,
+    "revealed_sql": 0,
+    "rules_added": 60,
+    "rejected": 0,
+    "false_approvals": 6,
+    "promoted": 0,
+    "feedback_errors": 0,
+    "held_out": {
+      "n": 70,
+      "ex_diff": 0.02857142857142857,
+      "only_a": 4,
+      "only_b": 2,
+      "p_mcnemar": 0.6875,
+      "ci95": [
+        -0.04285714285714286,
+        0.1
+      ]
+    }
+  },
+  "events": [
+    {
+      "question_id": 534,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep1"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 535,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 542,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep3"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 543,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep4"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 544,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep5"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 545,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep6"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 549,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep7"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 550,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "ep7"
+      ],
+      "added": [
+        "ep8"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 551,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep9"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 552,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep10"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 556,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep11"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 561,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep12"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 562,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep13"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 567,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "ep6"
+      ],
+      "added": [
+        "ep14"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 588,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep15"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 591,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep16"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 592,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep17"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 593,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:625"
+      ],
+      "added": [
+        "ep18"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question is asking for the number of badge awards, not the number of users who hold both badges. Count each Teacher or Supporter badge held by someone whose profile location is New York, so a user with both badges contributes two. Your query instead requires each user to hold both badge types, which narrows the population and gives the wrong count.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 594,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:566"
+      ],
+      "added": [
+        "ep19"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 595,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep20"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question is about the posts, not the user's profile: the view count that matters is the ViewCount stored on each post, not the Views column on the user. The condition 'only one post history' should be read as the user having just one kind of post-history event (one distinct history type) across the qualifying posts, not one history record per post. Only posts with at least 1000 views should be considered when checking that single-event-type condition.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 599,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep21"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": true,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 603,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep22"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system used the wrong ownership and date fields: 'favourite count gained by user 686 in 2011' is not about posts that user owns, but about posts that user acted on (edited) during 2011, so activity should be tracked through the post history table by that user's edit dates. Each post should also be counted only once, since a post can appear in several of the user's edits, so duplicate favourite counts must not be summed multiple times.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 605,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep16"
+      ],
+      "added": [
+        "ep23"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": true,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 607,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:646"
+      ],
+      "added": [
+        "ep24"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 613,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep25"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 616,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:611"
+      ],
+      "added": [
+        "ep26"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": true,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 617,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep26"
+      ],
+      "added": [
+        "ep27"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The timestamp refers to when the comment itself was written, not when the post was created, so you should filter on the comment's own creation date rather than the post's date. Note also that the posts table's date column is misspelled in the schema, but the comment's date is the one that matches the question's wording.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 624,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep28"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 626,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep29"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 627,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep30"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system treated adulthood as age 18 and above, but the business definition of adult here is narrower: users must be between 19 and 65 years old inclusive, so both the lower cutoff and an upper age limit need to be applied. Age is stored directly in the users table's Age column, so no joins are needed, and users with missing ages should not be counted.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 628,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:589"
+      ],
+      "added": [
+        "ep31"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": true,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 630,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep32"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system only looked at posts the user owns, but 'used by' here means tags on posts the user touched, including edits, which are recorded in the post history table linked by user ID. The tags should be taken as the raw tag strings on those posts (not matched against the tags lookup table), so the answer is the set of tag strings from the posts he edited or created through history, which is a much larger set than the owned-post tags.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 632,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:558",
+        "shot:553"
+      ],
+      "added": [
+        "ep33"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The votes table does not record who cast a vote in a usable way for this question, since its UserId is not reliably populated for votes. Instead, Harlan's activity must be traced through the post history: find the posts Harlan has edited or been associated with, then count the votes recorded on those same posts. The answer is a count of votes attached to Harlan's posts, not votes directly tied to Harlan's user ID.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 634,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:658"
+      ],
+      "added": [
+        "ep34"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system measured popularity only by views on posts the user owns, but the intended notion of a person's posts includes posts they edited or revised, which is recorded in the post history table linked to the user. Popularity should be judged by the total view count across all posts each person touched through that history, not just the ones where they are the original owner. Ranking on that broader basis is what determines the answer, so the owner-only view gives the wrong person.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 636,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep14"
+      ],
+      "added": [
+        "ep35"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system wrongly treated 'negative' as a comment score below zero, but the question's threshold is a much higher score cutoff of 60 on the comments themselves, so comments scoring under that value count as negative here. The owner of the post is the relevant link (the user who wrote the post, not the user who wrote the comment), and the comment's score is the field to filter on. Count the comments on Neil McGuigan's posts that fall under that score threshold.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 637,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "ep32"
+      ],
+      "added": [
+        "ep36"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 638,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep37"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 640,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep38"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The posts a user is credited with are not only the ones they originally wrote: attribution runs through the edit history, so a user counts as a contributor to any post they appear against in the post history table, not just the posts whose owner field names them. Also, the difference should be computed over the combined view counts for each person's contributions, so an empty match for one person (which produced a null result) means your filter on the owner field found no rows for at least one of them.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 644,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep39"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 645,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "ep35"
+      ],
+      "added": [
+        "ep40"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 649,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep39"
+      ],
+      "added": [
+        "ep41"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks for each individual post history record of this post, not a grouped count by history type, so the expected output is one row per history entry with its own identifier alongside the post's last edit date. Your grouping collapsed the entries into counts per type, which drops the total number of history records (the correct set has more rows than your seven). Also, the post title is only the lookup key; the history entries themselves are what should be described, so the grouping by post type should be removed.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 651,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:655"
+      ],
+      "added": [
+        "ep42"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 656,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep43"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The display name should come from the users table, not the posts table's OwnerDisplayName field, which is empty for this post. Identify the highest-scoring child post (one that has a parent), then look up the owner of that child post by its owner user ID and return that user's display name, rather than the parent post's owner.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 657,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep44"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 659,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep45"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 668,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep46"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 672,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep47"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system summed favorite counts per user, but the question asks for individual posts: each post that has 4 or more favorites should be counted, and a user is counted once for each such post, so the answer counts posts-with-qualifying-favorites rather than users whose total is high. Filter on each post's own favorite count before counting, and count the owning user records (the UK location filter on the user's profile is correct). Your current per-user total approach excludes users who have several posts with fewer than 4 favorites each but still have qualifying posts.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 678,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep48"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 679,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep49"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": true,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 690,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep50"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system's answer is actually right: the latest badge for Emmett is correctly identified by joining badges to users on the user ID and ordering by award date, so the badge name is the key answer. The only difference is that the question asks just for the badge itself, so the extra columns (the award date and the display name) are unnecessary and the answer should return only the badge name.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 693,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep3",
+        "ep15"
+      ],
+      "added": [
+        "ep51"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system picked the newest account correctly in spirit, but it counted the wrong thing: the number asked for is the posts owned by that user, each paired with the comments attached to those posts, not comments the user wrote directly, so the comment side must be linked through the post rather than the commenter. Also note the posts table's owner column is OwnerUserId, and the result should be one combined count of posts-with-comments rather than two separate tallies. Check the join path from the user to posts to comments before counting.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 694,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep52"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The display name should come from the user who wrote the post, not the commenter: the wrong field was used. The system also ordered by the comment's date, but the intended ordering is by the user's account creation date, and the latest 10 should be ranked on that basis, so the user-table date governs the sort.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 697,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep53"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 701,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:557"
+      ],
+      "added": [
+        "ep54"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": true,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 702,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep55"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 703,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep56"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 705,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:576"
+      ],
+      "added": [
+        "ep57"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 712,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep58"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 713,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep59"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 715,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep60"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "after": 0,
+      "ex": 0.5571428571428572,
+      "call_failed": 0,
+      "items": {
+        "draft": 0,
+        "reviewed": 56,
+        "certified": 0
+      },
+      "questions": [
+        {
+          "question_id": 531,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 533,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 537,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 540,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 541,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 548,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 559,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 564,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 565,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 568,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 569,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 571,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 572,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 574,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 575,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 577,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 578,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 579,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 580,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 581,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 582,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 585,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 586,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 590,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 596,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 597,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 606,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 608,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 610,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 614,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 615,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 618,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 619,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 620,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 622,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 623,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 642,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 643,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 647,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 648,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 650,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 653,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 660,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 661,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 663,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 664,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 665,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 666,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 667,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 671,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 673,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 675,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 677,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 680,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 681,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 683,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 684,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 685,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 686,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 687,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 689,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 691,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 695,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 698,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 700,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 704,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 706,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 708,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 714,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 716,
+          "correct": true,
+          "call_failed": false
+        }
+      ]
+    },
+    {
+      "after": 60,
+      "ex": 0.5857142857142857,
+      "call_failed": 0,
+      "items": {
+        "draft": 60,
+        "reviewed": 56,
+        "certified": 0
+      },
+      "questions": [
+        {
+          "question_id": 531,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 533,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 537,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 540,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 541,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 548,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 559,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 564,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 565,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 568,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 569,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 571,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 572,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 574,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 575,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 577,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 578,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 579,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 580,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 581,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 582,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 585,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 586,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 590,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 596,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 597,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 606,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 608,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 610,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 614,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 615,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 618,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 619,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 620,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 622,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 623,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 642,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 643,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 647,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 648,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 650,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 653,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 660,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 661,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 663,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 664,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 665,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 666,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 667,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 671,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 673,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 675,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 677,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 680,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 681,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 683,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 684,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 685,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 686,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 687,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 689,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 691,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 695,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 698,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 700,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 704,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 706,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 708,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 714,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 716,
+          "correct": false,
+          "call_failed": false
+        }
+      ]
+    }
+  ],
+  "baseline_schema": 0.4714285714285714
+}

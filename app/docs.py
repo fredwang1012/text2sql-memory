@@ -73,3 +73,11 @@ class Docs:
 
     def retrieve(self, question: str, k: int = DEFAULT_K) -> list[Item]:
         return [h.item for h in self.index.search(question, k)]
+
+
+class AllDocs(Docs):
+    """The whole data dictionary for every question, in file order: no retrieval, so nothing can be missed by it.
+    BIRD dev dictionaries are 11 to 199 columns, small enough to send whole."""
+
+    def retrieve(self, question: str, k: int = DEFAULT_K) -> list[Item]:
+        return list(self.chunks)

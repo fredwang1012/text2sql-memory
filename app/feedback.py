@@ -85,6 +85,42 @@ def mark_wrong(store: Store, answer_id: int, correction: str, learner: Learner, 
     return added
 
 
+def keep_answer(store: Store, answer_id: int) -> Item | None:
+    """Store an answer a user confirmed as a draft example, exactly as it was given: no model is called. Returns
+    the item, or None when an example for the same question is already stored."""
+    answer = store.answer(answer_id)
+    if answer is None:
+        raise KeyError(answer_id)
+    if answer.verdict != "good":
+        raise ValueError(f"answer {answer_id} was not judged good, so its query is not kept as an example")
+    if _key("example", answer.question) in {_key(i.kind, i.title) for i in store.list(answer.db_id)}:
+        return None
+    return store.add(Item(
+        id=f"ep{answer_id}", db_id=answer.db_id, kind="example", title=answer.question,
+        body="A user confirmed this answer.", sql=answer.sql.strip(), provenance=f"feedback:{answer_id}",
+        status="draft"))
+
+
+def keep_correction(store: Store, answer_id: int, correction: str) -> Item | None:
+    """Record a wrong verdict and store the user's correction in their own words, attached to the question: no model
+    is called and nothing is generalised. Returns the item, or None when a note for the same question is stored."""
+    answer = store.answer(answer_id)
+    if answer is None:
+        raise KeyError(answer_id)
+    if answer.verdict == "wrong":
+        raise ValueError(f"answer {answer_id} was already marked wrong")
+    if not correction.strip():
+        raise ValueError("say what is wrong")
+    item = None
+    if _key("convention", answer.question) not in {_key(i.kind, i.title) for i in store.list(answer.db_id)}:
+        item = store.add(Item(
+            id=f"ep{answer_id}", db_id=answer.db_id, kind="convention", title=answer.question,
+            body=f"A user corrected an earlier answer to this question: {correction.strip()}",
+            provenance=f"feedback:{answer_id}", status="draft"))
+    store.judge(answer_id, "wrong", correction.strip(), None, [item.id] if item else [])
+    return item
+
+
 def review_queue(store: Store, db_id: str) -> list[tuple[Item, dict[str, int]]]:
     """Drafts with how many different questions citing them were judged good or wrong, most confirmed first."""
     rows = [(i, store.verdict_counts(i.id)) for i in store.list(db_id, status="draft")]

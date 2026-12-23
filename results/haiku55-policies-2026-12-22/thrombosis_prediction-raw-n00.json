@@ -1,0 +1,1752 @@
+{
+  "run": {
+    "db_id": "thrombosis_prediction",
+    "start": "shots",
+    "policy": "raw",
+    "approve_wrong": 0.0,
+    "noise_seed": 31,
+    "provider": "anthropic",
+    "model": "claude-haiku-5-5",
+    "num_ctx": null,
+    "stream_fraction": 0.5,
+    "stream_seed": 29,
+    "checkpoint_every": 1000,
+    "stream_ids": [
+      1150,
+      1152,
+      1154,
+      1160,
+      1161,
+      1164,
+      1165,
+      1167,
+      1168,
+      1169,
+      1173,
+      1175,
+      1176,
+      1186,
+      1188,
+      1190,
+      1193,
+      1194,
+      1196,
+      1198,
+      1201,
+      1202,
+      1207,
+      1212,
+      1213,
+      1218,
+      1221,
+      1224,
+      1227,
+      1228,
+      1230,
+      1234,
+      1242,
+      1244,
+      1249,
+      1258,
+      1260,
+      1264,
+      1266,
+      1270,
+      1278,
+      1279,
+      1281,
+      1284,
+      1285,
+      1287,
+      1291,
+      1294,
+      1295,
+      1296,
+      1297,
+      1298,
+      1300,
+      1301,
+      1305,
+      1307
+    ],
+    "test_ids": [
+      1149,
+      1155,
+      1156,
+      1159,
+      1162,
+      1171,
+      1179,
+      1181,
+      1185,
+      1192,
+      1195,
+      1197,
+      1204,
+      1205,
+      1209,
+      1210,
+      1211,
+      1215,
+      1217,
+      1219,
+      1222,
+      1223,
+      1225,
+      1226,
+      1229,
+      1231,
+      1233,
+      1238,
+      1239,
+      1241,
+      1243,
+      1246,
+      1247,
+      1250,
+      1251,
+      1252,
+      1253,
+      1254,
+      1256,
+      1263,
+      1265,
+      1267,
+      1268,
+      1269,
+      1271,
+      1273,
+      1274,
+      1275,
+      1277,
+      1280,
+      1288,
+      1289,
+      1292,
+      1293,
+      1299,
+      1304,
+      1306,
+      1310
+    ],
+    "git_commit": "4f14cfd933246d79139f088a820e0d0dd16ba4d2",
+    "timestamp": "2026-12-22T20:09:26+00:00",
+    "store": "49 seed-split questions as examples"
+  },
+  "aborted": null,
+  "summary": {
+    "stream_n": 56,
+    "stream_call_failed": 0,
+    "stream_ex": 0.2857142857142857,
+    "corrections": 40,
+    "revealed_sql": 0,
+    "rules_added": 56,
+    "rejected": 0,
+    "false_approvals": 0,
+    "promoted": 0,
+    "feedback_errors": 0,
+    "held_out": {
+      "n": 58,
+      "ex_diff": 0.0,
+      "only_a": 3,
+      "only_b": 3,
+      "p_mcnemar": 1.0,
+      "ci95": [
+        -0.08620689655172414,
+        0.08620689655172414
+      ]
+    }
+  },
+  "events": [
+    {
+      "question_id": 1150,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep1"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The denominator is wrong: the percentage should be calculated among female patients only, not among everyone born after 1930. Apply the female filter to the whole population first, then measure what share of those women were born after 1930 (by birth year, not by a full-date cutoff).",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1152,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1237",
+        "shot:1151"
+      ],
+      "added": [
+        "ep2"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The ratio is inverted: the question asks for outpatient to inpatient, but in this data inpatients are marked with '+' in Admission and outpatients with '-', so the numerator should count the inpatient-coded rows and the denominator the outpatient-coded rows, not the other way around. Also make sure the diagnosis match covers the SLE patients as recorded in the Patient table's Diagnosis field, and that the ratio is computed as a decimal rather than truncated to an integer.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1154,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep3"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1160,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep1",
+        "shot:1199"
+      ],
+      "added": [
+        "ep4"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks about measurements, not patients: each female lab result that is outside the normal total protein range counts, and the percentage is taken over all female lab results. Your query instead counted distinct patients in the numerator and the denominator, and it included female patients with no lab records at all, which changes the base. Patients with no laboratory rows should be excluded, and every individual result should be counted once.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1161,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:1236"
+      ],
+      "added": [
+        "ep5"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1164,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep6"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system misread 'most serious thrombosis' as the overall maximum severity code across the whole table, but the Thrombosis field is a severity grade where the most serious level is a specific code (1), not the highest number present in the data. Restrict the examinations to that severity grade, the 1997 examination dates, and female patients, then count distinct patients rather than applying the maximum across all years.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1165,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep7"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system misread what 'normal' triglyceride means: a normal triglyceride is not the threshold of 150 used in the query, and the figure should be based on values at or above the elevated cutoff of 200, so the patients considered should be those with high triglyceride readings rather than low ones. Keep the age calculation based on birth year differences across the patients who meet that triglyceride condition, joining patients to their laboratory records on ID, and do not restrict to patients with only low values.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1167,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep8"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system counted each male patient only once per calendar month, but the question asks for the average number of male patients tested per month, so every lab test row for a male patient should be counted, not just distinct patient-month pairs. Repeated tests by the same patient within a month must each count toward the monthly total, so the deduplication step is wrong. The 12-month divisor for the 1998 year is correct.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1168,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1163",
+        "shot:1182"
+      ],
+      "added": [
+        "ep9"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system returned all ten laboratory rows for the oldest SJS patient, but the question asks for a single answer: the earliest lab date for that patient. Take the SJS patient with the earliest birthday (ignoring any missing birthdays), and report the first lab date in chronological order along with the age at first visit. The system's approach of matching on the minimum birthday is fine, but it needs to return just the one earliest lab date rather than every row.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1169,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep10"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The abnormal uric acid thresholds are different: for males the normal ceiling is higher than for females, so a male reading is abnormal only above 8.0 and a female reading only above 6.5, and there is no lower bound of 3.5 to apply. Also, the ratio should count individual laboratory measurements that meet each sex-specific threshold, joined to the patient's sex, rather than counting patients who have any abnormal value under a single range.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1173,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:1255"
+      ],
+      "added": [
+        "ep11"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1175,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep12"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1176,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep13"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1186,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep14"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1188,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1286",
+        "shot:1158"
+      ],
+      "added": [
+        "ep15"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The filtering logic is right: female patients, birth year 1964, and admission flagged '+' is the correct set, and the nine IDs match. The only issue is presentation: the question asks for the count and the list, so the result should be the patient IDs with the total stated once, rather than repeating a window-function count on every row.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1190,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep16"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system treated proteinuria as normal only when the code is '-' or '0', but U-PRO is a graded scale, and normal means any positive reading below the abnormal threshold of 30, so readings like '1' or '2' that are below 30 should also count as normal. For uric acid, the normal range's upper limit is about 6.5 mg/dL, so the test should compare against that cutoff (and be counted per laboratory measurement, not per distinct patient), not against 3.5.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1193,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep17"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system treated the exclusion too loosely: it kept every woman born in the 1980s who simply had no examination with a pure 'P' pattern, but the question asks only about patients who actually have an examination record, so those with no examination at all should not be counted. The exclusion should be based on patients whose examination ANA Pattern is something other than exactly 'P', and each patient should be counted once even if they have several examination rows. Also note that a patient with mixed examinations (some 'P', some not) is not a P-only patient and should remain in the group.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1194,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep18"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1196,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep19"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1198,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep20"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system matched APS too broadly: the Patient diagnosis field holds combined labels such as 'SLE, APS' or 'APS susp', and only patients whose diagnosis is exactly APS (not merely mentioning it, including suspected or co-diagnosed cases) should be counted as having an APS diagnosis. Keep the female filter on the sex field as is, but restrict the diagnosis to the exact code 'APS' rather than any text containing it.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1201,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:1151"
+      ],
+      "added": [
+        "ep21"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1202,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep14"
+      ],
+      "added": [
+        "ep22"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The testing period should be applied to the examination date, not the laboratory date, since the question concerns when the patient was examined and diagnosed with Behcet. The Behcet diagnosis must match the exact value 'Behcet' in the examination diagnosis, and 'not in hospital' means the admission flag is explicitly '-' (not blank or unknown), so the filter should require that exact value rather than excluding only admitted patients.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1207,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1283"
+      ],
+      "added": [
+        "ep23"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system's answer is essentially right: the GOT threshold of under 60 and the 1994 year filter on the laboratory date are the correct interpretation. The only issue is that the question asks for sex and birthday of each patient, so the patient ID column is not requested and should be dropped from the output. Keep the distinct patient-level listing of sex and date of birth.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1212,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep2"
+      ],
+      "added": [
+        "ep24"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system wrongly restricted the answer to distinct patients and mapped the admission codes to labels, whereas the question asks for the treatment status recorded on each qualifying laboratory result, so repeated visits by the same patient count separately. Normal range for ALP is a value below 300 on the laboratory test, and the answer should be the raw admission flag ('+' for inpatient, '-' for outpatient) without deduplicating by patient ID. Keep one output row per matching lab record rather than collapsing to unique patients.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1213,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep24"
+      ],
+      "added": [
+        "ep25"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system's answer is essentially right in substance, but the normal-range check should use a plain normal/abnormal label rather than a yes/no with a null branch, and the rows should only reflect laboratory measurements that actually exist for the patient. The core interpretation is correct: the patient is identified by birth date April 1, 1982, and the ALP value is judged against a cutoff of 300 for normal range, with values below 300 counted as normal. Present the answer as one row per lab measurement, labeling each as normal or abnormal based on that threshold.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1218,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep10",
+        "ep4"
+      ],
+      "added": [
+        "ep26"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system's threshold for abnormal uric acid is right, but its denominator is wrong: the percentage should be taken over all female lab measurements, not only those where UA is recorded, so rows with a missing UA value still count in the base. Compare the count of abnormal UA readings against every female laboratory record, and check whether your filter on UA being non-null is shrinking the base.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1221,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep21"
+      ],
+      "added": [
+        "ep27"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The diagnosis should be matched exactly to the code 'RA', not as a substring, since LIKE '%RA%' also picks up entries such as 'RA susp.' and other terms containing those letters. The UN normal range used in this database is an upper cutoff below 30, not the 8 to 20 band you applied, so the lower bound should be dropped. Only the Patient diagnosis needs to be exactly 'RA' to define the cohort.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1224,
+      "correct": true,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep28"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1227,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep29"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system's age calculation is roughly right, but the cohort is wrong: high cholesterol is a per-lab-test attribute, so it should be checked against each laboratory measurement rather than just a patient-level membership test, and the averaging must be done over each qualifying male patient-test combination as the reference does. Pay attention to the join between patients and laboratory records so that patients with several qualifying tests are weighted as the intended query weights them, and use the same reference date ('now') for the age computation.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1228,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep30"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The threshold is wrong: triglyceride is measured in mg/dL and the question asks for values above the normal ceiling, so the cutoff should be much higher than 100, not 100. Also, the question asks for one row per lab measurement that exceeds the limit, so do not collapse results with DISTINCT; a patient can appear multiple times for different test dates.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1230,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:1237",
+        "shot:1302"
+      ],
+      "added": [
+        "ep31"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1234,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep32"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The abnormal white blood cell threshold is wrong: abnormal WBC includes values at the boundaries, so counts of 3.5 or below and 9.0 or above count as abnormal, not just strictly outside 3.5 to 9.5. The ordering is also wrong: the result should be sorted by birthday ascending (oldest first, i.e. oldest patients first) rather than by sex then birthday descending, and it should be one row per patient grouped by sex and ID.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1242,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:1309",
+        "shot:1240"
+      ],
+      "added": [
+        "ep33"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1244,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:1311"
+      ],
+      "added": [
+        "ep34"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1249,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep16"
+      ],
+      "added": [
+        "ep35"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system wrongly restricts proteinuria to values that are purely numeric strings starting with a digit, which drops qualitative entries like 'TR' and the positive grades, and it also removes duplicates that should be kept. The U-PRO column is the proteinuria measurement, and a value of 30 or more is the abnormal threshold, so any laboratory row meeting that cutoff should count, with the disease name listed for every such row rather than only once per diagnosis. Do not collapse results to distinct diagnoses; the question asks for each qualifying patient record's disease name.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1258,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1259",
+        "shot:1302"
+      ],
+      "added": [
+        "ep36"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system treated any of the three coagulation tests (KCT, RVVT, LAC) being positive as qualifying, but the question's notion of a positive degree of coagulation refers only to the KCT test being positive. The normal rheumatoid factor reading via the RA column is fine, but the coagulation criterion should be restricted to KCT = '+' alone, not an either-or across the three tests.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1260,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1261"
+      ],
+      "added": [
+        "ep37"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The age should be measured as of today, not as of each lab test date, so a patient's age is their current age based on birthday and the present year. Also, RF is stored as text such as '<20.5', and the normal threshold is a plain numeric comparison on the stripped value, so you should not be restricting to one row per patient; every qualifying lab record counts, so the same patient can legitimately appear multiple times in the list.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1264,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep38"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "Blood clots in veins are not recorded as a thrombosis flag on the examination table; the intended group is defined by the patient's diagnosis instead, specifically the antiphospholipid syndrome diagnosis held in the patient master table. Complement 4 is the C4 column in the laboratory table, where a normal level means a value above the lower reference cutoff of 10, and the count should be of distinct patients who meet both conditions.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1266,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1272"
+      ],
+      "added": [
+        "ep39"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system treated any RNP value other than 'negative' or '0' as abnormal, but in this data the RNP test is recorded with a dash or plus-minus marker for normal and abnormal findings, so the normal/abnormal split is not based on those words. You should interpret RNP as abnormal only when it carries a positive-type value, and treat the dash and '+-' entries as the relevant non-abnormal markers. Also make sure the youngest patient is the one with the latest birth date, which you did correctly, so the error lies in the abnormality definition.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1270,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep40"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The count is too high because the 'no symptoms' condition is applied to the wrong thing: the symptom information lives in the examination records, and a patient should only qualify when a examination record for them has an empty symptoms field, not when they simply have no examination with a symptom. Also, the normal anti-scl70 check and the symptom check should be applied to the same patient-linked examination set, so the patient must actually have an examination record that is blank for symptoms (treat a missing symptom as null rather than as an empty string) before being counted as female with normal scl70.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1278,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1286"
+      ],
+      "added": [
+        "ep41"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question counts qualifying laboratory records, not unique patients, so a patient with several normal IgG readings should be counted once for each such reading, not collapsed to one. The normal IgG band is exclusive at both ends: values exactly equal to 900 or 2000 are not considered normal and should be excluded. Admission status is stored as '+' for admitted patients, which your filter already handles correctly.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1279,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1206"
+      ],
+      "added": [
+        "ep42"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks about patients who have an abnormal GOT value at any point and whose diagnosis mentions SLE, so the population should be the patients with an elevated GOT, not all SLE patients; the system instead started from SLE patients and then checked their GOT, which gives the wrong base. Also, the diagnosis field can hold combined labels like 'SLE, SjS' or 'SLE susp', so SLE should be matched as a substring rather than an exact equality. Restrict to laboratory rows where GOT is at or above the abnormal threshold first, then compute the share of those patients whose diagnosis includes SLE.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1281,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:1206",
+        "ep42"
+      ],
+      "added": [
+        "ep43"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1284,
+      "correct": false,
+      "error": null,
+      "items_used": [],
+      "added": [
+        "ep44"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks when the patient's data was first recorded, which is the 'First Date' stored in the Patient table, not the earliest laboratory Date. Your query took the minimum lab Date for the patient, which is the wrong field. Also, the 'highest LDH in normal range' should be interpreted as the record with the largest LDH value below 500, and that value should be looked up in the Laboratory table while the answer comes from Patient.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1285,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "ep44"
+      ],
+      "added": [
+        "ep45"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1287,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep2",
+        "shot:1286"
+      ],
+      "added": [
+        "ep46"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The count should tally qualifying laboratory test records, not unique patients, so a patient with several normal alkaline phosphatase results contributes once for each result. The outpatient filter (Admission equal to '-') and the normal-range cutoff (ALP below 300) are correct. Removing the distinct-patient count and counting each matching lab record gives the intended answer.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1291,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1216",
+        "shot:1199"
+      ],
+      "added": [
+        "ep47"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The question asks for the number of qualifying laboratory test records for male patients, not the number of unique patients, so each patient can contribute multiple qualifying measurements and should not be deduplicated. Also, the normal total protein range should include its boundary values (6.0 and 8.5 are normal), so the comparison must be inclusive rather than strictly greater than or less than. Albumin's range can stay as it is, since the same normal-range logic applies to both measures.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1294,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1257",
+        "ep37"
+      ],
+      "added": [
+        "ep48"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system picked the wrong antibody: 'anti Cardiolipin antibody concentration' here refers to the aCL IgA column, not aCL IgG, so the ranking should be done on IgA. Also, the highest-level comparison should be taken among the normal-creatinine patients' examinations (creatinine below 1.5 in the laboratory records), ordering those rows by IgA from highest to lowest and returning the top patient, rather than comparing against the maximum across all examinations.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1295,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1172",
+        "shot:1262"
+      ],
+      "added": [
+        "ep49"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The pattern check is too narrow: a peripheral pattern is recorded in the ANA Pattern field as one code among several, so a patient counts if 'P' appears anywhere in that text, not only when the field equals 'P' exactly. Also, the count should be of patients (not examinations) with an elevated total bilirubin above the normal threshold, and the bilirubin test should be read from the Laboratory sheet as the patient's measurement, with the counting done on patient IDs.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1296,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1172"
+      ],
+      "added": [
+        "ep50"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system looked up the bilirubin row but never joined it to the examination record of the same patient, and its subquery returned a patient ID that has no examination entry, so nothing matched. You need to link Laboratory and Examination through the shared patient ID, find the qualifying bilirubin value below the normal ceiling of 2.0 with the highest value, and then report the anti-nucleus antibody (ANA) value from that same patient's examination record.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1297,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1158",
+        "shot:1177",
+        "ep36"
+      ],
+      "added": [
+        "ep51"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The count should not be distinct patients: the correct answer counts every qualifying patient-level match across the joined lab and examination records, so a patient with several qualifying lab or examination rows is counted once per matching row. Also, the total cholesterol threshold of 250 or above is the right definition of high, but the coagulation screen (KCT) must be checked on the examination record for the same patient, with the negative value meaning no positive result. Your restriction to a subquery for the cholesterol filter is fine, but the joined counting logic needs to reflect the row multiplicity rather than unique IDs.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1298,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep49",
+        "shot:1232"
+      ],
+      "added": [
+        "ep52"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The pattern should be matched as exactly 'P', not as any text containing the letter P, since patterns like 'P,S' or 'D,P,S' are different observations and should not count. Also, the cholesterol condition must be applied to the same laboratory record set that links to the patient's ANA examination rather than a loose existence check, and the counting should be over the matched patient records. Normal total cholesterol here means values below 250 in the T-CHO column, and a patient qualifies if such a lab result exists alongside an ANA examination showing exactly the P pattern.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1300,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep7"
+      ],
+      "added": [
+        "ep53"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system used the wrong filter: 'within the normal range' means triglyceride below the normal ceiling of 200, not at or above it, so the condition should exclude high values rather than select them. Also, the disease name should come from the Examination table's Diagnosis column rather than the Patient table's Diagnosis, since the question concerns the examination record's diagnosis.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1301,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "shot:1302"
+      ],
+      "added": [
+        "ep54"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The system used the wrong threshold for an abnormal creatinine phosphokinase: a normal CPK is below 250, so abnormal is not the same as 250 or above, and the filter should keep patients whose CPK is under 250. Thrombosis = 0 correctly means no thrombosis, so keep that condition, but the result should include all patients meeting both conditions, not just one ID.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1305,
+      "correct": false,
+      "error": null,
+      "items_used": [
+        "ep32"
+      ],
+      "added": [
+        "ep55"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": "The normal white blood cell range is 3.5 to 9.0 inclusive, so readings exactly at 3.5 or 9.0 should count, but the system excluded them with strict inequalities. The question asks how many normal WBC results belong to admitted patients, so each qualifying laboratory measurement should be counted rather than collapsing to unique patients, since one patient can have several normal tests. Admission is marked '+' for admitted patients, which the system already handled correctly.",
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    },
+    {
+      "question_id": 1307,
+      "correct": true,
+      "error": null,
+      "items_used": [
+        "shot:1236",
+        "ep46"
+      ],
+      "added": [
+        "ep56"
+      ],
+      "rejected": [],
+      "promoted": [],
+      "correction": null,
+      "revealed_sql": false,
+      "false_approval": false,
+      "feedback_error": null,
+      "call_failed": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "after": 0,
+      "ex": 0.3448275862068966,
+      "call_failed": 0,
+      "items": {
+        "draft": 0,
+        "reviewed": 49,
+        "certified": 0
+      },
+      "questions": [
+        {
+          "question_id": 1149,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1155,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1156,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1159,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1162,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1171,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1179,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1181,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1185,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1192,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1195,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1197,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1204,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1205,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1209,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1210,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1211,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1215,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1217,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1219,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1222,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1223,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1225,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1226,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1229,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1231,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1233,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1238,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1239,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1241,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1243,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1246,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1247,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1250,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1251,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1252,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1253,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1254,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1256,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1263,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1265,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1267,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1268,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1269,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1271,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1273,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1274,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1275,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1277,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1280,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1288,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1289,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1292,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1293,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1299,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1304,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1306,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1310,
+          "correct": true,
+          "call_failed": false
+        }
+      ]
+    },
+    {
+      "after": 56,
+      "ex": 0.3448275862068966,
+      "call_failed": 0,
+      "items": {
+        "draft": 56,
+        "reviewed": 49,
+        "certified": 0
+      },
+      "questions": [
+        {
+          "question_id": 1149,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1155,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1156,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1159,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1162,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1171,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1179,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1181,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1185,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1192,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1195,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1197,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1204,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1205,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1209,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1210,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1211,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1215,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1217,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1219,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1222,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1223,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1225,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1226,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1229,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1231,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1233,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1238,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1239,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1241,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1243,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1246,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1247,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1250,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1251,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1252,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1253,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1254,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1256,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1263,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1265,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1267,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1268,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1269,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1271,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1273,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1274,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1275,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1277,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1280,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1288,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1289,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1292,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1293,
+          "correct": true,
+          "call_failed": false
+        },
+        {
+          "question_id": 1299,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1304,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1306,
+          "correct": false,
+          "call_failed": false
+        },
+        {
+          "question_id": 1310,
+          "correct": true,
+          "call_failed": false
+        }
+      ]
+    }
+  ],
+  "baseline_schema": 0.15517241379310345
+}

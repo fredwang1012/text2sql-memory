@@ -1,0 +1,31 @@
+124 questions x 4 modes (schema, fewshot, docs+shots, oracle) = 496 to 992 LLM calls (one call each, a second when the SQL fails to run).
+Model: claude-haiku-5-5 via anthropic, effort: medium
+Seed-example baselines (fewshot, docs+shots): 50 seed questions with their evidence and SQL (bm25 retrieval).
+Running schema...
+Running fewshot...
+Running docs+shots...
+Running oracle...
+
+mode          n      EX  errors  rules/q  coverage  warned  failed
+schema      124   37.9%    0.0%     0.00       n/a       5       0
+fewshot     124   43.5%    0.0%     0.40     93.4%       3       0
+docs+shots  124   46.0%    0.0%     0.64     92.0%       3       0
+oracle*     124   52.4%    0.0%      n/a       n/a       2       0
+
+EX by difficulty       schema    fewshot docs+shots    oracle*
+challenging             16.7%      16.7%      33.3%      50.0%
+moderate                35.3%      35.3%      38.2%      55.9%
+simple                  42.3%      51.3%      51.3%      51.3%
+
+paired test              gap            95% CI   wins  losses       p
+fewshot vs schema      +5.6%   [+0.8%, +11.3%]      9       2   0.065
+docs+shots vs schema   +8.1%   [+2.4%, +14.5%]     13       3   0.021
+wins/losses: questions only the first/second mode got right. p: exact McNemar, two-sided.
+
+Gold queries that failed to run (counted as wrong): 0 per mode.
+coverage: share of the gold query's columns (keys left out) named in the items shown. warned: queries that ran but returned no rows, an all-NULL column or mostly duplicate rows.
+tokens: 2454188 prompt (largest prompt 6014), 254233 completion over the questions above, first call plus any repair.
+
+* oracle reads the BIRD evidence of the eval questions: an upper-bound reference, not a fair system.
+
+Wrote results-headroom\formula_1.json
