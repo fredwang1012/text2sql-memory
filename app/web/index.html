@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge editor</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Knowledge editor</h1>
+    <p id="source" class="muted"></p>
+  </div>
+  <div class="progress" id="progress" aria-live="polite"></div>
+  <div class="actions">
+    <button id="draft-all" class="primary" type="button">Draft all tables</button>
+    <details class="menu" id="export">
+      <summary>Export</summary>
+      <div class="menu-body">
+        <label class="check"><input type="checkbox" id="reviewed-only" checked> Leave out unreviewed drafts</label>
+        <a id="export-sql" download>Schema with descriptions (.sql)</a>
+        <a id="export-yaml" download>Knowledge file (.yaml)</a>
+      </div>
+    </details>
+  </div>
+</header>
+<div class="layout">
+  <nav id="nav" aria-label="Tables"></nav>
+  <main id="main"></main>
+  <aside class="chat" aria-label="Setup chatbot">
+    <h2>Setup chatbot</h2>
+    <div id="chat-log" class="chat-log"></div>
+    <form id="chat-form" class="chat-form">
+      <textarea id="chat-text" rows="3" placeholder="Type your answer" aria-label="Your answer"></textarea>
+      <div class="row">
+        <button class="primary" type="submit" id="chat-send">Send</button>
+        <button type="button" id="chat-skip">Skip this one</button>
+        <span id="chat-left" class="muted"></span>
+      </div>
+    </form>
+  </aside>
+</div>
+<dialog id="dialog"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
