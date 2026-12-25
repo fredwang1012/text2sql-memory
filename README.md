@@ -12,6 +12,8 @@ runs against real models exist: a pilot on a small local model
 ([results/haiku55-2026-12-22](results/haiku55-2026-12-22/README.md)) and the baselines on the other ten databases
 ([results/haiku55-headroom-2026-12-22](results/haiku55-headroom-2026-12-22/README.md)). On Haiku 5.5 typed memory beats the schema and
 the data dictionary but not few-shot examples drawn from the same seed split, so the goal above is not met.
+A [knowledge editor](#knowledge-editor-and-setup-chatbot) with a setup chatbot is built and tested without a model;
+it has not been run with a real one yet.
 
 ## Why
 
@@ -106,7 +108,8 @@ measures it).
 
 Provenance names every source a claim rests on: `schema` (table and column definitions), `docs` (BIRD's
 `database_description` files), `data` (checked by querying the database) and `seed:<id>` (the evidence of that
-seed-split question).
+seed-split question). Two more come from the [knowledge editor](#knowledge-editor-and-setup-chatbot): `llm` (a
+description a model drafted from the schema and the data) and `user` (what a person wrote or told the chatbot).
 
 ## Honesty rule for the eval
 
@@ -315,14 +318,66 @@ policy and approval rate, and compares each policy's last checkpoint with its ow
 on the same held-out questions. A full run on
 `financial` is roughly 270 to 600 model calls; the exact range is printed before you confirm.
 
+## Knowledge editor and setup chatbot
+
+A page on your own computer for reading and fixing what the model is told about a database, and a chatbot that sets
+that knowledge up with you instead of leaving you a form to fill in.
+
+```bash
+py -3.12 -m uv run python -m app.editor --demo --open       # a small made-up shop database, no model, no cost
+py -3.12 -m uv run python -m app.editor --no-model --open   # the BIRD database in DB_ID, still without a model
+py -3.12 -m uv run python -m app.editor --open              # the same with the configured model writing
+```
+
+`--db-file PATH` opens any SQLite file instead of a BIRD database, `--db-id` picks another BIRD database and `--port`
+another port (8765 by default). The page is served on `127.0.0.1` only.
+
+**What it does**
+
+1. **Draft.** "Draft all tables" writes a first description of every table and column from its name, type, keys and
+   a profile of its values (how many different values, how many empty, the most common ones, the range). Each
+   description is a `glossary` item in the same store as every other rule, with a fixed id (`tbl:<db>/<table>`,
+   `col:<db>/<table>.<column>`), so retrieval, versions, review status and the YAML file treat it like any other
+   item. A draft has status `draft`.
+2. **Interview.** Where the draft could not tell what a column means (an opaque name such as `A11`, bare codes such
+   as `'A'`, `'B'`, `'C'`), it leaves a question for you. The chatbot asks them one at a time, quoting the stored
+   values, and writes your answer into the description as a new version marked `reviewed`. An answer that also
+   explains other columns of the table updates those too. "I don't know" or "Skip this one" leaves the description
+   as it is. "Tell the chatbot about it" on any column puts that column next in line.
+3. **Edit.** Every description can be edited in place; saving marks it `reviewed`. Approve, Certify, History and
+   Remove work on descriptions and on the other rules alike, and "Other rules" lists the metrics, join paths,
+   conventions, examples and value hints, which can be edited or added there. Under each column the page lists the
+   rules that mention it.
+4. **Export.** "Schema with descriptions (.sql)" is the CREATE TABLE text with each description as a comment, for
+   any text-to-SQL prompt. "Knowledge file (.yaml)" is this project's format (`python -m app.cli seed --file` imports
+   it). Both leave out unreviewed drafts unless you untick the box.
+
+**Order of the questions.** Columns you raised yourself come first, then the ones the draft was least sure of
+(`low` before `medium`), oldest first. A column gets at most 2 follow-up questions.
+
+**With and without a model.** With a model, a draft is one call per table (the whole schema plus that table's
+profile) and each answer is one call, which rewords the description and may ask a follow-up. For `financial` that is
+8 calls to draft and one per answer. `--no-model` and `--demo` use no model: drafts come from rules over names, keys
+and values, and an answer is recorded in your own words. Drafts are then plainer and nothing is reworded, but every
+part of the page works, and nothing is sent anywhere. A model call that fails saves nothing, so the same answer can
+be sent again. Drafting again keeps every description that is already there; "Redo untouched drafts" replaces only
+drafts nobody has edited, approved or answered a question about.
+
+**Honesty rule.** Descriptions written here are knowledge like any other. If a store is exported into the knowledge
+file used for the comparison, the answers given to the chatbot must come from the same sources the rule above
+allows, never from eval-split questions or their evidence.
+
+Not built yet: the comparison this is for (text-to-SQL with no descriptions, with drafted ones and with
+chat-refined ones), which needs a real model and a simulated owner who answers from BIRD's data dictionary.
+
 ## Tests
 
 ```bash
 py -3.12 -m uv run pytest -q
 ```
 
-No test uses the network or a paid API; the model is faked and the databases are tiny SQLite files built in a temp
-folder.
+No test reaches the internet or a paid API; the model is faked, the databases are tiny SQLite files built in a temp
+folder, and the editor's server is tested on `127.0.0.1` with a free port.
 
 ## Limitations
 
@@ -346,9 +401,10 @@ folder.
    excludes zero. Closest prior work:
    [Cook et al. 2025](https://arxiv.org/abs/2511.10674).
 3. **Bootstrapping and a graph.** Mine query logs and docs into draft rules; expand retrieval through
-   term → metric → column → table → join path; ask a clarifying question when a term has several definitions. Also a
-   schema editor: an LLM drafts table and column descriptions, editable in a UI, with a setup chatbot that asks about
-   ambiguous columns.
+   term → metric → column → table → join path; ask a clarifying question when a term has several definitions. The
+   schema editor is built (see [Knowledge editor and setup chatbot](#knowledge-editor-and-setup-chatbot)): table and
+   column descriptions are drafted, edited on a page and settled by a setup chatbot that asks about ambiguous
+   columns. Still open there: showing that chat-refined descriptions beat drafted ones on execution accuracy.
 4. **Training the retriever.** Log (question, rules used, accepted) triples and fine-tune the embedder or a reranker
    on them. The business logic stays in the editable store; only finding it gets learned.
 5. **Serving and cost-aware execution.** An MCP server for the store and the query tool; EXPLAIN-based cost checks

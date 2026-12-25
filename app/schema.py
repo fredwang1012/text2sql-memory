@@ -74,8 +74,17 @@ def introspect(db_path: Path) -> list[Table]:
         conn.close()
 
 
-def schema_text(db_path: Path) -> str:
-    """Render every table as CREATE TABLE with PK markers, FK clauses, row counts and sample values as comments."""
+def _one_line(text: str) -> str:
+    return " ".join(text.split())
+
+
+def schema_text(db_path: Path, descriptions: dict[tuple[str, str | None], str] | None = None) -> str:
+    """Render every table as CREATE TABLE with PK markers, FK clauses, row counts and sample values as comments.
+
+    descriptions maps (table, column) to what the column means and (table, None) to what the table holds. A described
+    column gets its description as the comment, before the sample values; a described table gets a comment line
+    above it. Without descriptions the text is what it always was."""
+    descriptions = descriptions or {}
     blocks = []
     for t in introspect(db_path):
         pk_cols = [c for c in t.columns if c.pk]
@@ -85,8 +94,10 @@ def schema_text(db_path: Path) -> str:
             frag = f"  {_quote(c.name)} {c.type}".rstrip()
             if c.pk and len(pk_cols) == 1:
                 frag += " PRIMARY KEY"
-            comment = "  -- e.g. " + ", ".join(repr(s) for s in c.samples) if c.samples else ""
-            entries.append((frag, comment))
+            notes = [_one_line(descriptions[t.name, c.name])] if descriptions.get((t.name, c.name)) else []
+            if c.samples:
+                notes.append("e.g. " + ", ".join(repr(s) for s in c.samples))
+            entries.append((frag, "  -- " + " ".join(notes) if notes else ""))
         if len(pk_cols) > 1:
             entries.append(("  PRIMARY KEY (" + ", ".join(_quote(c.name) for c in pk_cols) + ")", ""))
         for fk in t.foreign_keys:
@@ -95,5 +106,6 @@ def schema_text(db_path: Path) -> str:
         body = "\n".join(
             frag + ("," if i < len(entries) - 1 else "") + comment for i, (frag, comment) in enumerate(entries)
         )
-        blocks.append(f"CREATE TABLE {_quote(t.name)} (  -- {t.row_count} rows\n{body}\n);")
+        about = f"-- {_one_line(descriptions[t.name, None])}\n" if descriptions.get((t.name, None)) else ""
+        blocks.append(f"{about}CREATE TABLE {_quote(t.name)} (  -- {t.row_count} rows\n{body}\n);")
     return "\n\n".join(blocks)

@@ -15,8 +15,9 @@ STATUSES = ("draft", "reviewed", "certified")
 SCOPES = ("global", "team", "user")
 
 # provenance is one or more sources joined with "+": schema, docs (BIRD description files), data, seed:<question_id>,
-# or feedback:<answer id> for a rule distilled from a user's correction
-_SOURCE = r"(?:schema|docs|data|seed:\d+|feedback:\d+)"
+# feedback:<answer id> for a rule distilled from a user's correction, llm for a description a model drafted from the
+# schema and the data, and user for what a person wrote or said in the editor
+_SOURCE = r"(?:schema|docs|data|llm|user|seed:\d+|feedback:\d+)"
 _PROVENANCE = re.compile(rf"{_SOURCE}(?:\+{_SOURCE})*")
 
 # fields a user edits; a change to any of them is a new version
